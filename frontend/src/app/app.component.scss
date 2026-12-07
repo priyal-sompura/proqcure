@@ -1,0 +1,9 @@
+:host {
+  height: 100%;
+  margin: 0;
+}
+
+::ng-deep  .tooltip-inner {
+  white-space: pre-wrap !important;
+  text-align: left !important;
+}

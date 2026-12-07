@@ -1,0 +1,302 @@
+<div class="pb-10 pb-lg-15">
+    <h2 class="fw-bolder d-flex align-items-center dark">
+        Setup Organization
+    </h2>
+</div>
+
+<div class="fv-row" [formGroup]="form">
+    <div class="row mb-10">
+        <div class="d-flex justify-content-between">
+            <label class="fw-bold fs-6">Type</label>
+            <div class="inline-block pl-1">
+                <input formControlName="type" name="type" type="radio" class="form-check-input cursor-pointer"
+                    id="customer" value="1" />
+                <label class="fs-5 fw-bold form-label mb-2 pl-5px" for="customer">
+                    &nbsp;Customer
+                </label>
+            </div>
+            <div class="border-none inline-block pl-1">
+                <input formControlName="type" name="type" type="radio" class="form-check-input cursor-pointer"
+                    id="supplier" value="2" />
+                <label class="fs-5 fw-bold form-label mb-2 pl-5px" for="supplier">
+                    &nbsp;Supplier
+                </label>
+            </div>
+        </div>
+        <div *ngIf="form.get('type')?.hasError('required') && form.get('name')?.touched"
+            class="fv-plugins-message-container invalid-feedback">
+            Type name is required
+        </div>
+    </div>
+    <div class="row mb-10">
+        <label class="col-lg-4 col-form-label fw-bold fs-6">Logo</label>
+        <div class="col-lg-8">
+            <div class="image-input image-input-outline" data-kt-image-input="true"
+                [style.background-image]="'url(' + (avatarImage ? avatarImage : './assets/media/avatars/blank.png') + ')'">
+                <div class="image-input-wrapper w-125px h-125px" [style.background-image]="avatarImage"></div>
+                <label class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow"
+                    data-kt-image-input-action="change" data-bs-toggle="tooltip" title="Change avatar">
+                    <i class="bi bi-pencil-fill fs-7"></i>
+                    <!--begin::Inputs-->
+                    <input type="file" name="logo" name="logo" enctype="multipart/form-data"
+                        (change)="onFileChange($event)" />
+                    <input type="hidden" name="avatar_remove" />
+                    <!--end::Inputs-->
+                </label>
+                <!--end::Label-->
+                <!--begin::Cancel-->
+                <span class="btn btn-icon btn-circle btn-active-color-secondry w-25px h-25px bg-body shadow"
+                    data-kt-image-input-action="cancel" data-bs-toggle="tooltip" title="Cancel avatar">
+                    <i class="bi bi-x fs-2"></i>
+                </span>
+                <!--end::Cancel-->
+                <!--begin::Remove-->
+                <span class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow"
+                    data-kt-image-input-action="remove" data-bs-toggle="tooltip" title="Remove avatar"
+                    (click)="removeAvatar()">
+                    <i class="bi bi-x fs-2"></i>
+                </span>
+                <!--end::Remove-->
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="required form-label mb-3">Organization Name</label>
+            <input type="text" class="form-control form-control-lg form-control-solid" name="name"
+                formControlName="name" placeholder="" value="" />
+            <div *ngIf="form.get('name')?.hasError('required') && form.get('name')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Organization Name is required
+            </div>
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="required form-label mb-3">Email</label>
+            <input type="text" class="form-control form-control-lg form-control-solid" name="email"
+                formControlName="email" placeholder="" value="" />
+            <div *ngIf="form.get('email')?.hasError('required') && form.get('email')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Email is required
+            </div>
+
+            <div *ngIf=" form.get('email')?.invalid && ( form.get('email')?.dirty ||  form.get('email')?.touched)">
+                <div *ngIf=" form.get('email')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">
+                    Please enter Valid Email</div>
+            </div>
+
+            <div *ngIf="loginFormError?.detail" class="alert-text text-danger font-weight-bold">
+                {{ loginFormError?.detail }}
+            </div>
+            <div *ngIf="loginFormError?.email" class="alert-text text-danger font-weight-bold">
+                {{ loginFormError?.email }}
+            </div>
+            <div *ngIf="loginFormError?.non_field_errors" class="alert-text text-danger font-weight-bold">
+                <ng-container
+                    *ngIf="loginFormError?.non_field_errors == 'The fields organization, name must make a unique set.'">
+                    This Email is already taken!
+                </ng-container>
+                <ng-container
+                    *ngIf="loginFormError?.non_field_errors != 'The fields organization, name must make a unique set.'">
+                    {{ loginFormError?.non_field_errors[0] }}
+                </ng-container>
+            </div>
+        </div>
+        <div class="fv-plugins-message-container invalid-feedback"></div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="fs-5 fw-semibold mb-2 required">Phone Number</label>
+            <div class="d-flex">
+                <select2 [overlay]="overlay" formControlName="country_code" class="country-code form-control-solid"
+                    [data]="newCountryCodeList" id="selec2-2"></select2>
+                <input type="tel" [maxlength]="15" [minlength]="8" pattern="[0-9]{8,15}"
+                    class="form-control form-control-solid" formControlName="phone_number" placeholder="" />
+            </div>
+            <div *ngIf="form.get('phone_number')?.hasError('required') && form.get('phone_number')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Phone Number is required
+            </div>
+
+            <div
+                *ngIf=" form.get('phone_number')?.invalid && ( form.get('phone_number')?.dirty ||  form.get('phone_number')?.touched)">
+                <div *ngIf=" form.get('phone_number')?.errors?.pattern"
+                    class="fv-plugins-message-container invalid-feedback">
+                    Phone Number must be numeric
+                </div>
+            </div>
+
+
+            <!-- <div *ngIf=" form.get('phone_number')?.invalid && ( form.get('phone_number')?.dirty ||  form.get('phone_number')?.touched)">
+                <div *ngIf=" form.get('phone_number')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">
+                    Please enter a valid phone number.</div>
+            </div> -->
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="fs-5 fw-semibold mb-2 required">Fax No</label>
+            <div class="d-flex">
+                <select2 [overlay]="overlay" formControlName="fax_country_code" class="country-code form-control-solid"
+                    [data]="newCountryCodeList" id="selec2-2"></select2>
+                <input type="tel" [maxlength]="15" class="form-control form-control-solid" formControlName="fax_no"
+                    placeholder="" />
+            </div>
+            <div *ngIf="form.get('fax_no')?.hasError('required') && form.get('fax_no')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Fax Number is required
+            </div>
+            <div *ngIf=" form.get('fax_no')?.invalid && ( form.get('fax_no')?.dirty ||  form.get('fax_no')?.touched)">
+                <div *ngIf=" form.get('fax_no')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">
+                    Fax Number must be numeric
+                </div>
+            </div>
+
+            <!-- <div *ngIf=" form.get('fax_no')?.invalid && ( form.get('fax_no')?.dirty ||  form.get('fax_no')?.touched)">
+                <div *ngIf=" form.get('fax_no')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">
+                    Please enter a valid Fax Number.</div>
+            </div> -->
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Organization Code</label>
+            <input type="text" minlength="5" maxlength="5" class="form-control form-control-solid" name="code"
+                formControlName="code" placeholder="" value="" />
+            <div *ngIf="form.get('code')?.hasError('required') && form.get('code')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Code is required
+            </div>
+            <div *ngIf="loginFormError?.detail" class="alert-text text-danger font-weight-bold">
+                {{ loginFormError?.detail }}
+            </div>
+            <div *ngIf="loginFormError?.code" class="alert-text text-danger font-weight-bold">
+                {{ loginFormError?.code }}
+            </div>
+            <div *ngIf="loginFormError?.non_field_errors" class="alert-text text-danger font-weight-bold">
+                <ng-container
+                    *ngIf="loginFormError?.non_field_errors == 'The fields organization, name must make a unique set.'">
+                    Code with this name already exist!
+                </ng-container>
+                <ng-container
+                    *ngIf="loginFormError?.non_field_errors != 'The fields organization, name must make a unique set.'">
+                    {{ loginFormError?.non_field_errors[0] }}
+                </ng-container>
+            </div>
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Website</label>
+            <input type="text" class="form-control form-control-solid" name="website" formControlName="website"
+                placeholder="" value="" />
+            <div *ngIf="form.get('website')?.hasError('required') && form.get('website')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Website is required
+            </div>
+            <div
+                *ngIf=" form.get('website')?.invalid && ( form.get('website')?.dirty ||  form.get('website')?.touched)">
+                <div *ngIf=" form.get('website')?.errors?.pattern"
+                    class="fv-plugins-message-container invalid-feedback">
+                    Please enter a Website URL.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="d-flex col-md-6 flex-column mb-5 fv-row">
+            <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+                <span class="required">Country</span>
+            </label>
+            <select2 [overlay]="overlay" formControlName="country" class="form-control form-control-solid"
+                [data]="newCountries" id="selec2-2"></select2>
+            <div *ngIf="form.get('country')?.hasError('required') && form.get('country')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Country is required
+            </div>
+        </div>
+        <div class="d-flex col-md-6 flex-column mb-5 fv-row">
+            <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+                <span class="required">Currency</span>
+            </label>
+            <select2 [overlay]="overlay" formControlName="currency"
+                        class="form-control form-control-lg form-control-solid" [data]="newCurrency"
+                        id="selec2-2">
+                    </select2>
+            <div *ngIf="form.get('currency')?.hasError('required') && form.get('currency')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Currency is required
+            </div>
+        </div>
+    </div>
+
+    <div class="pb-10 pb-lg-15">
+        <h2 class="fw-bolder d-flex align-items-center dark">
+            Social Media Handlers
+        </h2>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="form-label mb-3">LinkedIn</label>
+            <input type="text" class="form-control form-control-lg form-control-solid" name="linkedin"
+                formControlName="linkedin" placeholder="" value="" />
+            <div *ngIf="form.get('linkedin')?.hasError('required') && form.get('linkedin')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                LinkedIn link is required
+            </div>
+            <div
+                *ngIf=" form.get('linkedin')?.invalid && ( form.get('linkedin')?.dirty ||  form.get('linkedin')?.touched)">
+                <div *ngIf=" form.get('linkedin')?.errors?.pattern"
+                    class="fv-plugins-message-container invalid-feedback">
+                    Please enter a Linkedin URL.</div>
+            </div>
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="form-label mb-3">Twitter</label>
+            <input type="text" class="form-control form-control-lg form-control-solid" name="twitter"
+                formControlName="twitter" placeholder="" value="" />
+            <div *ngIf="form.get('twitter')?.hasError('required') && form.get('twitter')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Twitter link is required
+            </div>
+            <div
+                *ngIf=" form.get('twitter')?.invalid && ( form.get('twitter')?.dirty ||  form.get('twitter')?.touched)">
+                <div *ngIf=" form.get('twitter')?.errors?.pattern"
+                    class="fv-plugins-message-container invalid-feedback">
+                    Please enter a Twitter URL.</div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="form-label mb-3">FaceBook</label>
+            <input type="text" class="form-control form-control-lg form-control-solid" name="facebook"
+                formControlName="facebook" placeholder="" value="" />
+            <div *ngIf="form.get('facebook')?.hasError('required') && form.get('facebook')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Facebook link is required
+            </div>
+            <div
+                *ngIf=" form.get('facebook')?.invalid && ( form.get('facebook')?.dirty ||  form.get('facebook')?.touched)">
+                <div *ngIf=" form.get('facebook')?.errors?.pattern"
+                    class="fv-plugins-message-container invalid-feedback">
+                    Please enter a Facebook URL.</div>
+            </div>
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="form-label mb-3">Instagram</label>
+            <input type="text" class="form-control form-control-lg form-control-solid" name="instagram"
+                formControlName="instagram" placeholder="" value="" />
+            <div *ngIf="form.get('instagram')?.hasError('required') && form.get('instagram')?.touched"
+                class="fv-plugins-message-container invalid-feedback">
+                Instagram link is required
+            </div>
+            <div
+                *ngIf=" form.get('instagram')?.invalid && ( form.get('instagram')?.dirty ||  form.get('instagram')?.touched)">
+                <div *ngIf=" form.get('instagram')?.errors?.pattern"
+                    class="fv-plugins-message-container invalid-feedback">
+                    Please enter a Instagram URL.</div>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,616 @@
+<div id="kt_app_content" class="app-content flex-column-fluid">
+    <div id="kt_app_content_container" class="app-container">
+        <form id="kt_ecommerce_add_product_form" class="form d-flex flex-column flex-lg-row" [formGroup]="productForm">
+            <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-300px mb-7 me-lg-10">
+                <div class="card card-flush py-4">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>Thumbnail</h2>
+                        </div>
+                    </div>
+                    <div class="card-body text-center pt-0">
+                        <style>
+                            .image-input-placeholder {
+                                background-image: url('assets/media/svg/files/blank-image.svg');
+                            }
+
+                            [data-bs-theme="dark"] .image-input-placeholder {
+                                background-image: url('assets/media/svg/files/blank-image-dark.svg');
+                            }
+                        </style>
+                        <div class="image-input image-input-empty image-input-outline image-input-placeholder mb-3" data-kt-image-input="true">
+                            <div class="image-input-wrapper w-150px h-150px" [style.background-image]="avatarImage">
+                            </div>
+                            <label class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow" data-kt-image-input-action="change" data-bs-toggle="tooltip" title="Change avatar">
+                                <i class="bi bi-pencil-fill fs-7"></i>
+                                <input (change)="onFileChange($event)" title="text" type="file"
+                                    accept=".png, .jpg, .jpeg" />
+                                <input type="hidden" name="avatar_remove" />
+                            </label>
+                            <span class="btn btn-icon btn-circle btn-active-color-secondry w-25px h-25px bg-body shadow" data-kt-image-input-action="cancel" data-bs-toggle="tooltip" title="Cancel avatar">
+                                <i class="bi bi-x fs-2"></i>
+                            </span>
+                            <span class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow" data-kt-image-input-action="remove" data-bs-toggle="tooltip" title="Remove avatar">
+                                <i class="bi bi-x fs-2"></i>
+                            </span>
+                        </div>
+                        <div class="card-body pt-0">
+                            <span class="text-muted">Set the category thumbnail image. Only *.png, *.jpg and *.jpeg
+                                image files are
+                                accepted</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-flush py-4">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2 class="required">Status</h2>
+                        </div>
+                        <div class="card-toolbar">
+                            <div class="w-15px h-15px" id="kt_ecommerce_add_product_status"></div>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        <select2 [overlay]="overlay" formControlName="status" class="form-control form-control-solid" [data]="newStatus"></select2>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Product status is required.',
+                            control: productForm.controls['status']
+                        }"></ng-container>
+                        <div class="text-muted fs-7">Set the product status.</div>
+                        <div class="d-none mt-10">
+                            <label for="kt_ecommerce_add_product_status_datepicker" class="form-label">Select publishing
+                                date and
+                                time</label>
+                            <input formControlName="status" class="form-control" id="kt_ecommerce_add_product_status_datepicker" placeholder="Pick date & time" />
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-flush py-4">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>Product Categories</h2>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        <label class="form-label required">Categories</label>
+                        <div class="d-flex position-relative my-1">
+                            <app-search [name]="'main Categories'" (buttonClicked)="search($event)"></app-search>
+                        </div>
+                        <div class="table-responsive h-250px">
+                            <!--begin::Table-->
+                            <table class="table table-row-bordered table-row-gray-100 align-middle gs-0 gy-3">
+                                <tbody>
+                                    <ng-container *ngFor="let item of categorieslist | filter: searchCategories: ['name']">
+                                        <ng-container *ngTemplateOutlet="renderCategory; context: { item: item }"></ng-container>
+                                    </ng-container>
+
+                                    <ng-template #renderCategory let-category="item" let-level="level">
+                                        <tr [style.padding-left.px]="level * 10" class="d-block">
+                                            <!-- Adjust the spacing by changing the value of 20 -->
+                                            <td>
+                                                <div class="form-check form-check-sm form-check-custom form-check-solid">
+                                                    <input class="form-check-input widget-13-check" type="checkbox" [value]="category.id" [checked]="checkedIds.includes(category?.id)" (change)="toggleCheckbox($event, category.id)" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <a class="text-dark fw-bold text-hover-primary fs-6"> {{
+                                                    category?.name }}</a>
+                                            </td>
+                                        </tr>
+                                        <!-- Recursive call for children -->
+                                        <ng-container *ngIf="category.children && category.children.length > 0">
+                                            <ng-container *ngFor="let childItem of category.children | filter: searchCategories: ['name']">
+                                                <ng-container *ngTemplateOutlet="renderCategory; context: { item: childItem, level: (level || 0) + 1 }"></ng-container>
+                                            </ng-container>
+                                        </ng-container>
+                                    </ng-template>
+
+
+                                </tbody>
+                                <!--end::Table body-->
+                            </table>
+                            <!--end::Table-->
+                        </div>
+                        <!-- <select2 [overlay]="overlay" class="form-control form-control-solid" multiple="true" formControlName='category' [data]="newCategorieslist"></select2> -->
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Product category is required.',
+                            control: productForm.controls['category']
+                        }"></ng-container>
+                        <div class="text-muted fs-7 mb-7">Add product to a category.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
+                <ul class="nav nav-custom nav-tabs nav-line-tabs nav-line-tabs-2x border-0 fs-4 fw-semibold mb-n2 cursor-pointer" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link text-active-primary pb-4" [ngClass]="selectedTabContent === 'General' ? 'active' : ''" data-bs-toggle="tab" (click)="showContent('General')" aria-selected="true" role="tab">General</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link text-active-primary pb-4" [ngClass]="selectedTabContent === 'Advanced' ? ' active' : ''" data-bs-toggle="tab" (click)="showContent('Advanced')" aria-selected="true" role="tab" tabindex="-1">Advanced</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade" [ngClass]="selectedTabContent === 'General' ? ' show active' : 'd-none'"  id="kt_ecommerce_add_product_general">
+                        <div class="d-flex flex-column gap-7 gap-lg-10">
+                            <div class="card card-flush py-4">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h2>General</h2>
+                                    </div>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="mb-10 fv-row">
+                                        <label class="required form-label">SKU</label>
+                                        <input formControlName="sku" type="text" name="sku" class="form-control mb-2" placeholder="SKU Number" value="" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Enter the product SKU.',
+                                        control: productForm.controls['sku']
+                                    }"></ng-container>
+                                    </div>
+                                    <div class="mb-10 fv-row">
+                                        <label class="required form-label">Product Name</label>
+                                        <input formControlName="name" type="text" name="product_name" class="form-control mb-2" placeholder="Product name" value="" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'A product name is required and recommended to be unique.',
+                                            control: productForm.controls['name']
+                                        }"></ng-container>
+                                    </div>
+                                    <div class="mb-10 fv-row">
+                                        <label class="required form-label">Product Description</label>
+                                        <ckeditor [editor]="Editor" formControlName='description' (ready)="onReady($event)"></ckeditor>
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Enter the product description.',
+                                            control: productForm.controls['description']
+                                        }"></ng-container>
+                                        <div class="text-muted fs-7">Set a description to the product for better visibility.
+                                        </div>
+                                    </div>
+                                    <div class="mb-10 fv-row">
+                                        <label class="required form-label">Unit of measurement (UOM)</label>
+                                        <input formControlName="uom" type="text" name="uom" class="form-control mb-2" placeholder="Unit of measurement" value="" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Enter the product Unit of measurement.',
+                                        control: productForm.controls['uom']
+                                    }"></ng-container>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card card-flush py-4">
+                                <div class="card-header">
+                                  <div class="card-title">
+                                    <h2>Media</h2>
+                                  </div>
+                                </div>
+
+                                <div class="fv-row mb-10" *ngIf="selectedTabId == 1 && !isView">
+                                  <label class="fs-5 fw-bold form-label mb-2" style="margin-left: 20px;">
+                                    <span>
+                                      <button type="button" class="btn btn-primary" data-bs-toggle="modal" (click)="fileInput.click()"
+                                        data-bs-target="#kt_modal_upload">
+                                        <!--begin::Svg Icon | path: icons/duotune/files/fil018.svg-->
+                                        <span class="svg-icon svg-icon-2">
+                                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path opacity="0.3" d="M10 4H21C21.6 4 22 4.4 22 5V7H10V4Z" fill="currentColor" />
+                                            <path
+                                              d="M10.4 3.60001L12 6H21C21.6 6 22 6.4 22 7V19C22 19.6 21.6 20 21 20H3C2.4 20 2 19.6 2 19V4C2 3.4 2.4 3 3 3H9.20001C9.70001 3 10.2 3.20001 10.4 3.60001ZM16 11.6L12.7 8.29999C12.3 7.89999 11.7 7.89999 11.3 8.29999L8 11.6H11V17C11 17.6 11.4 18 12 18C12.6 18 13 17.6 13 17V11.6H16Z"
+                                              fill="currentColor" />
+                                            <path opacity="0.3" d="M11 11.6V17C11 17.6 11.4 18 12 18C12.6 18 13 17.6 13 17V11.6H11Z"
+                                              fill="currentColor" />
+                                          </svg>
+                                        </span>
+                                        <!--end::Svg Icon-->Upload Files</button></span>
+                                  </label>
+                                  <input type="file" name="attachment" multiple="true" enctype="multipart/form-data" #fileInput hidden
+                                    (change)="handleFileUpload($event)">
+                                </div>
+                                <div class="fv-row mb-10 px-7">
+
+                                  <div class="row g-6 g-xl-9 mb-6 mb-xl-9">
+                                    <!--begin::Col-->
+                                    <div class="col-md-6 col-lg-4 col-xl-3 " *ngFor="let fileInfo of uploadedFiles; let i = index">
+                                      <!--begin::Card-->
+                                      <ng-container>
+                                        <div class="position-relative">
+                                          <div class="image-input image-input-outline" data-kt-image-input="true"
+                                            [style.background-image]="'url(./assets/media/avatars/blank.png)'">
+                                            <div class="image-input-wrapper w-125px h-125px"
+                                              [style.background-image]="'url(' + fileInfo.image + ')'">
+                                            </div>
+                                            <label (click)="deleteImage(i)"
+                                              class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow"
+                                              data-kt-image-input-action="change" data-bs-toggle="tooltip" title="Remove avatar">
+                                              <i class="bi bi-x fs-2"></i>
+                                              <!--begin::Inputs-->
+                                              <!--end::Inputs-->
+                                            </label>
+                                          </div>
+
+                                        </div>
+                                      </ng-container>
+                                      <!--end::Card-->
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                            <div class="card card-flush py-4">
+                                <!--begin::Card header-->
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h2 class="required">Product Specification</h2>
+                                    </div>
+                                </div>
+                                <!--end::Card header-->
+                                <!--begin::Card body-->
+                                <div class="card-body pt-0">
+                                    <!--begin::Input group-->
+                                    <div class="" data-kt-ecommerce-catalog-add-product="auto-options">
+                                        <!--begin::Label-->
+                                        <label class="form-label">Add Product Specification</label>
+                                        <!--end::Label-->
+                                        <!--begin::Repeater-->
+                                        <div id="kt_ecommerce_add_product_options" formArrayName="product_variations">
+                                            <!--begin::Form group-->
+                                            <div class="form-group pt-5" *ngFor="let item of taxVariationArray?.controls; let i = index">
+                                                <div data-repeater-list="kt_ecommerce_add_product_options" class="d-flex flex-column gap-3">
+                                                    <div data-repeater-item="" [formGroupName]="i" class="form-group d-flex flex-wrap align-items-center gap-5">
+                                                        <!--begin::Select2-->
+                                                        <div class="w-100 w-md-200px">
+                                                            <select2 [overlay]="overlay" class="form-control form-control-solid" formControlName='product_specification' (update)="update('product_variations',$event,'product_variations',i)" [data]="newProductvariationlist"
+                                                            [ngClass]="{
+                                                              'invalid': hasDuplicateproductVar(taxVariationArray?.controls?.[i]?.get('product_specification')?.value, i),
+                                                              'required-invalid': taxVariationArray?.controls?.[i]?.get('product_specification')?.invalid && taxVariationArray?.controls?.[i]?.get('product_specification')?.touched
+
+                                                            }">
+                                                            </select2>
+
+                                                        </div>
+                                                        <!--end::Select2-->
+                                                        <!--begin::Input-->
+                                                        <input type="text" formControlName="product_variations_value" class="form-control mw-100 w-200px" name="product_option_value" placeholder="Variation"
+                                                        [ngClass]="{'!is-invalid': item.get('product_variations_value')?.invalid && item.get('product_variations_value')?.touched}" />
+                                                        <div *ngIf="item.get('product_variations_value')?.invalid && item.get('product_variations_value')?.touched"
+                                                            class="text-danger mt-1">
+                                                         Variation value is required.
+                                                       </div>
+
+                                                        <!--end::Input-->
+                                                        <button  ngbTooltip="Remove" *ngIf="i > 0" type="button" data-repeater-delete="" (click)="removeVariation(i)" class="btn btn-sm btn-icon btn-light-danger">
+                                                            <!--begin::Svg Icon | path: icons/duotune/arrows/arr088.svg-->
+                                                            <span class="svg-icon svg-icon-1">
+                                                                <svg width="24" height="24" viewBox="0 0 24 24"
+                                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <rect opacity="0.5" x="7.05025" y="15.5356"
+                                                                        width="12" height="2" rx="1"
+                                                                        transform="rotate(-45 7.05025 15.5356)"
+                                                                        fill="currentColor" />
+                                                                    <rect x="8.46447" y="7.05029" width="12" height="2"
+                                                                        rx="1" transform="rotate(45 8.46447 7.05029)"
+                                                                        fill="currentColor" />
+                                                                </svg>
+                                                            </span>
+                                                            <!--end::Svg Icon-->
+                                                        </button>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!--end::Form group-->
+                                            <!--begin::Form group-->
+                                            <div class="form-group mt-5">
+                                                <button type="button" data-repeater-create="" (click)="addVariation()" class="btn btn-sm btn-light-primary">
+                                                    <!--begin::Svg Icon | path: icons/duotune/arrows/arr087.svg-->
+                                                    <span class="svg-icon svg-icon-2">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg">
+                                                            <rect opacity="0.5" x="11" y="18" width="12" height="2"
+                                                                rx="1" transform="rotate(-90 11 18)"
+                                                                fill="currentColor" />
+                                                            <rect x="6" y="11" width="12" height="2" rx="1"
+                                                                fill="currentColor" />
+                                                        </svg>
+                                                    </span>Add another Product Specification</button>
+                                            </div>
+
+
+                                            <div class="text-danger fs-7" *ngIf="variationError">{{variationErrorMsg}}
+                                              <div class="text-danger fs-7" *ngIf="productForm.get('variation')?.errors?.duplicateName">
+
+
+                                              </div>
+                                            </div>
+                                            <!--end::Form group-->
+                                        </div>
+                                        <!--end::Input group-->
+                                    </div>
+                                    <!--end::Card header-->
+                                </div>
+
+
+
+                            </div>
+                            <div class="card card-flush py-4">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h2>Shipping</h2>
+                                    </div>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="fv-row">
+                                        <div class="form-check form-check-custom form-check-solid mb-2">
+                                            <input title="text" formControlName="is_physical_product" class="form-check-input" type="checkbox" id="kt_ecommerce_add_product_shipping_checkbox" value="1" />
+                                            <label class="form-check-label">This is a physical product</label>
+                                        </div>
+                                        <div class="text-muted fs-7">Set if the product is a physical or digital item. Physical products may require shipping.</div>
+                                    </div>
+                                    <div id="kt_ecommerce_add_product_shipping" class="d-none mt-10">
+                                        <div class="mb-10 fv-row">
+                                            <label class="form-label">Weight</label>
+                                            <input type="text" name="weight" class="form-control mb-2" placeholder="Product weight" value="" />
+                                            <div class="text-muted fs-7">Set a product weight in kilograms (kg).
+                                            </div>
+                                        </div>
+                                        <div class="fv-row">
+                                            <label class="form-label">Dimension</label>
+                                            <div class="d-flex flex-wrap flex-sm-nowrap gap-3">
+                                                <input type="number" [min]="0" name="width" class="form-control mb-2" placeholder="Width (w)" value="" />
+                                                <input type="number" [min]="0" name="height" class="form-control mb-2" placeholder="Height (h)" value="" />
+                                                <input type="number" [min]="0" name="length" class="form-control mb-2" placeholder="Lengtn (l)" value="" />
+                                            </div>
+                                            <div class="text-muted fs-7">Enter the product dimensions in centimeters (cm).
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" [ngClass]="selectedTabContent === 'Advanced' ? ' show active' : 'd-none'" id="kt_ecommerce_add_product_advanced">
+                        <div class="d-flex flex-column gap-7 gap-lg-10">
+
+                            <div class="card card-flush py-4">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h2>Pricing</h2>
+                                    </div>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="mb-10 fv-row col-6">
+                                        <label class="required form-label">Base Price
+                                            ({{currentCompany.currency_name}})</label>
+                                        <input type="number" [min]="0" name="price" formControlName="price" class="form-control mb-2" placeholder="Product price" value="" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Product price is required.',
+                                            control: productForm.controls['price']
+                                        }"></ng-container>
+                                        <div class="text-muted fs-7">Set the product price.</div>
+                                    </div>
+                                    <div class="fv-row mb-10">
+                                        <label class="fs-6 fw-semibold mb-2">Discount Type
+                                            <i class="fas fa-exclamation-circle ms-2 fs-7" data-bs-toggle="tooltip"
+                                                title="Select a discount type that will be applied to this product"></i></label>
+                                        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-1 row-cols-xl-3 g-9" data-kt-buttons="true" data-kt-buttons-target="[data-kt-button='true']">
+                                            <div class="col">
+                                                <label class="btn btn-outline btn-outline-dashed btn-active-light-primary d-flex text-start p-6" [ngClass]="showDiscountElement === '1' ? 'active' : ''" data-kt-button="true">
+                                                    <span
+                                                        class="form-check form-check-custom form-check-solid form-check-sm align-items-start mt-1">
+                                                        <input class="form-check-input" type="radio" value="1"
+                                                            formControlName="discount_type"
+                                                            (change)="onDiscountTypeChange('1')" checked="checked" />
+                                                    </span>
+                                                    <span class="ms-5">
+                                                        <span class="fs-4 fw-bold text-gray-800 d-block">No
+                                                            Discount</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                            <div class="col">
+                                                <label class="btn btn-outline btn-outline-dashed btn-active-light-primary d-flex text-start p-6" [ngClass]="showDiscountElement === '2' ? 'active' : ''" data-kt-button="true">
+                                                    <span
+                                                        class="form-check form-check-custom form-check-solid form-check-sm align-items-start mt-1">
+                                                        <input class="form-check-input" type="radio"
+                                                            formControlName="discount_type"
+                                                            (change)="onDiscountTypeChange('2')" value="2" />
+                                                    </span>
+                                                    <span class="ms-5">
+                                                        <span class="fs-4 fw-bold text-gray-800 d-block">Percentage
+                                                            %</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                            <div class="col">
+                                                <label class="btn btn-outline btn-outline-dashed btn-active-light-primary d-flex text-start p-6" [ngClass]="showDiscountElement === '3' ? 'active' : ''" data-kt-button="true">
+                                                    <span
+                                                        class="form-check form-check-custom form-check-solid form-check-sm align-items-start mt-1">
+                                                        <input class="form-check-input" formControlName="discount_type"
+                                                            type="radio" (change)="onDiscountTypeChange('3')"
+                                                            value="3" />
+                                                    </span>
+                                                    <span class="ms-5">
+                                                        <span class="fs-4 fw-bold text-gray-800 d-block">Fixed
+                                                            Price</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                            <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                                validation: 'required',
+                                                message: 'Enter the product Discount Type.',
+                                                control: productForm.controls['discount_type']
+                                            }"></ng-container>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-10 fv-row" id="kt_ecommerce_add_product_discount_fixed" *ngIf="showDiscountElement === '2'">
+                                        <label class="form-label">Set Discount Percentage</label>
+                                        <input type="text" name="dicsounted_price" class="form-control mb-2" formControlName="discount_value" placeholder="Discounted Percentage " />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Enter the product Discount Percentage.',
+                                            control: productForm.controls['discount_value']
+                                        }"></ng-container>
+                                        <div class="text-muted fs-7">Set the discounted product Percentage. The product will be reduced at the determined fixed Percentage</div>
+                                        <div *ngIf="productForm.get('discount_value')?.hasError('min')">
+                                            <div class="text-danger">Discount Percentage must be greater than or equal to 0.</div>
+                                        </div>
+                                        <div *ngIf="productForm.get('discount_value')?.hasError('max')">
+                                            <div class="text-danger">Discount Percentage must be less than or equal to 100.
+                                            </div>
+                                        </div>
+                                        <div *ngIf="productForm.get('discount_value')?.hasError('pattern')">
+                                            <div class="text-danger">Enter a valid Discount Percentage.</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-10 fv-row" id="kt_ecommerce_add_product_discount_fixed" *ngIf="showDiscountElement === '3'">
+                                        <label class="form-label">Fixed Discounted Price</label>
+                                        <input type="text" name="dicsounted_price" formControlName="discount_value" class="form-control mb-2" placeholder="Discounted price" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Enter the product Discount Price.',
+                                            control: productForm.controls['discount_value']
+                                        }"></ng-container>
+                                        <div class="text-muted fs-7">Set the discounted product price. The product will be reduced at the determined fixed price</div>
+                                        <div *ngIf="productForm.get('discount_value')?.hasError('pattern')">
+                                            <div class="text-danger">Enter a valid Fixed Price.</div>
+                                        </div>
+                                    </div>
+                                    <div _ngcontent-uud-c248="" class="card-title">
+                                        <h2 _ngcontent-uud-c248="">Tax Class</h2>
+                                    </div>
+                                    <div class="" data-kt-ecommerce-catlog-add-product="auto-options">
+                                        <div id="kt_ecommerce_add_product_options" formArrayName="products_tax_class">
+                                            <div class="form-group pt-5" *ngFor="let item of taxClassArray?.controls; let i = index">
+                                                <div data-repeater-list="kt_ecommerce_add_product_options" class="d-flex flex-column gap-3">
+                                                    <div data-repeater-item="" [formGroupName]="i" class="form-group d-flex flex-wrap align-items-center gap-5">
+                                                        <div class="w-100 w-md-200px">
+                                                            <div class="fv-row w-100 flex-md-root">
+                                                                <label class="required form-label">Tax Class</label>
+                                                                <select2 [overlay]="overlay" class="form-control form-control-solid" formControlName='tax_class' (update)="update('tax_class', $event,'tax_class', i)" [data]="newListTexclass"></select2>
+                                                                <div class="text-muted fs-7">Set the product tax class.
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="fv-row">
+                                                            <label class="form-label">VAT Amount (%)</label>
+                                                            <input title="text" formControlName="value" readonly class="form-control mb-2" value="" />
+                                                            <div class="text-muted fs-7">Set the product VAT about.
+                                                            </div>
+                                                        </div>
+                                                        <button *ngIf="i > 0"  ngbTooltip="Remove" type="button" data-repeater-delete="" (click)="removeItem(i)" class="btn btn-sm btn-icon btn-light-danger">
+                                                            <span class="svg-icon svg-icon-1">
+                                                                <svg width="24" height="24" viewBox="0 0 24 24"
+                                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <rect opacity="0.5" x="7.05025" y="15.5356"
+                                                                        width="12" height="2" rx="1"
+                                                                        transform="rotate(-45 7.05025 15.5356)"
+                                                                        fill="currentColor" />
+                                                                    <rect x="8.46447" y="7.05029" width="12" height="2"
+                                                                        rx="1" transform="rotate(45 8.46447 7.05029)"
+                                                                        fill="currentColor" />
+                                                                </svg>
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group mt-5">
+                                                <button type="button" data-repeater-create="" (click)="addItem()" class="btn btn-sm btn-light-primary">
+                                                    <span class="svg-icon svg-icon-2">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg">
+                                                            <rect opacity="0.5" x="11" y="18" width="12" height="2"
+                                                                rx="1" transform="rotate(-90 11 18)"
+                                                                fill="currentColor" />
+                                                            <rect x="6" y="11" width="12" height="2" rx="1"
+                                                                fill="currentColor" />
+                                                        </svg>
+                                                    </span>Add another Tax Class</button>
+                                            </div>
+                                            <div class="text-danger fs-7" *ngIf="classError">{{taxClassErrorMsg}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- <div class="card card-flush py-4">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <h2>Meta Options</h2>
+                                    </div>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="mb-10">
+                                        <label class="form-label required">Meta Tag Title</label>
+                                        <input formControlName="meta_title" type="text" class="form-control mb-2" name="meta_title" placeholder="Meta tag name" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Set a meta tag title. Recommended to be simple and precise keywords.',
+                                            control: productForm.controls['meta_title']
+                                        }"></ng-container>
+                                    </div>
+                                    <div class="mb-10">
+                                        <label class="form-label">Meta Tag Description</label>
+                                        <ckeditor [editor]="Editor" formControlName='meta_description' (ready)="onReady($event)"></ckeditor>
+                                        <div class="text-muted fs-7">Set a meta tag description to the product for increased SEO ranking.
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Meta Tag Keywords</label>
+                                        <input formControlName="meta_tag_keywords" title="text" id="kt_ecommerce_add_product_meta_keywords" name="kt_ecommerce_add_product_meta_keywords" class="form-control mb-2" />
+                                        <div class="text-muted fs-7">Set a list of keywords that the product is related to. Separate the keywords by adding a comma
+                                            <code>,</code>between each keyword.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> -->
+                            <div class="tab-pane fade" [ngClass]="selectedTabContent === 'Advanced' ? ' show active' : ''" *ngIf="selectedTabContent === 'Advanced'" id="kt_ecommerce_add_product_advanced">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row w-100">
+                    <div class="card-footer d-flex py-6 px-9 w-50">
+                        <a routerLink="/catlog/products" id="kt_ecommerce_add_product_cancel" class="btn btn-secondary me-5">Cancel</a>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end py-6 px-9 w-50">
+                        <button type="submit" *ngIf="selectedTabContent === 'Advanced'" id="kt_ecommerce_add_product_submit" (click)="submit()" class="btn btn-primary">
+                            <span class="indicator-label">Save Changes</span>
+                            <span class="indicator-progress">Please wait...
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </button>
+                        <button type="submit" *ngIf="selectedTabContent === 'General'" id="kt_ecommerce_add_product_submit" (click)="showContent('Advanced')" class="btn btn-primary">
+                            <span class="indicator-label">Next</span>
+                            <span class="indicator-progress">Please wait...
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

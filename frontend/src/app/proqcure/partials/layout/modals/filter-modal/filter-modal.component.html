@@ -1,0 +1,22 @@
+<ng-template #modal>
+    <div class="px-7 py-5">
+        <div class="fs-5 text-dark fw-bolder">{{ modalConfig.modalTitle }}</div>
+    </div>
+    <div class="separator border-gray-200"></div>
+    <div class="px-7 py-5">
+        <ng-content></ng-content>
+    </div>
+    <div class=" separator border-gray-200"></div>
+    <div class="py-5 px-7 d-flex fs-5 justify-content-end">
+        <button type="reset" class="btn btn-sm btn-light btn-active-light-secondry me-2" data-kt-menu-dismiss="true"
+            (click)="close()" *ngIf="modalConfig.hideDismissButton === undefined || !modalConfig.hideDismissButton()"
+            [disabled]="modalConfig.disableDismissButton !== undefined && modalConfig.disableDismissButton()">
+            {{ modalConfig.closeButtonLabel }}
+        </button>
+        <button type="submit" class="btn btn-sm btn-primary" data-kt-menu-dismiss="true" (click)="dismiss()"
+            *ngIf="modalConfig.hideCloseButton === undefined || !modalConfig.hideCloseButton()"
+            [disabled]="modalConfig.disableCloseButton !== undefined && modalConfig.disableCloseButton()">
+            {{ modalConfig.dismissButtonLabel }}
+        </button>
+    </div>
+</ng-template>

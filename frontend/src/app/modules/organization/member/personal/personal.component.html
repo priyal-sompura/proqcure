@@ -1,0 +1,302 @@
+<form class="form" [formGroup]="candidateForm" novalidate="novalidate">
+    <div class="card mb-5 mb-xl-10">
+        <div class="card-header border-0 cursor-pointer" role="button" data-bs-toggle="collapse"
+            data-bs-target="#kt_account_profile_details" aria-expanded="true"
+            aria-controls="kt_account_profile_details">
+            <div class="card-title m-0">
+                <h3 class="fw-bolder m-0">Profile Details</h3>
+            </div>
+        </div>
+        <div id="kt_account_profile_details" class="collapse show">
+            <div class="card-body border-top p-9">
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6">Avatar</label>
+                    <div class="col-lg-8">
+                        <div class="image-input image-input-outline" data-kt-image-input="true"
+                            [style.background-image]="'url(./assets/media/avatars/blank.png)'">
+                            <div class="image-input-wrapper w-125px h-125px" [style.background-image]="avatarImage">
+                            </div>
+                            <label class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow"
+                                data-kt-image-input-action="change" data-bs-toggle="tooltip" title="Change avatar">
+                                <i class="bi bi-pencil-fill fs-7"></i>
+                                <!--begin::Inputs-->
+                                <input type="file" name="logo" enctype="multipart/form-data"
+                                    (change)="onFileChange($event)" />
+                                <input type="hidden" name="avatar_remove" />
+                                <!--end::Inputs-->
+                            </label>
+                            <!--end::Label-->
+                            <!--begin::Cancel-->
+                            <span class="btn btn-icon btn-circle btn-active-color-secondry w-25px h-25px bg-body shadow"
+                                data-kt-image-input-action="cancel" data-bs-toggle="tooltip" title="Cancel avatar">
+                                <i class="bi bi-x fs-2"></i>
+                            </span>
+                            <!--end::Cancel-->
+                            <!--begin::Remove-->
+                            <span class="btn btn-icon btn-circle btn-active-color-secondry w-25px h-25px bg-body shadow"
+                                data-kt-image-input-action="remove" data-bs-toggle="tooltip" title="Remove avatar"
+                                (click)="removeAvatar()">
+                                <i class="bi bi-x fs-2"></i>
+                            </span>
+                            <!--end::Remove-->
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label required fw-bold fs-6">Full Name</label>
+                    <div class="col-lg-8">
+                        <div class="row">
+                            <div class="col-lg-6 fv-row">
+                                <input type="text" class="
+                                    form-control form-control-lg form-control-solid
+                                    mb-3 mb-lg-0
+                                " placeholder="First name" name="first_name" formControlName="first_name" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'First Name is required',
+                                    control: candidateForm.controls['first_name']
+                                }"></ng-container>
+                            </div>
+
+                            <div class="col-lg-6 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="Last name" name="last_name" formControlName="last_name" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Last Name is required',
+                                control: candidateForm.controls['last_name']
+                                }"></ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label required fw-bold fs-6">Email</label>
+                    <div class="col-lg-8 fv-row">
+                        <input type="text" [readonly]="isView" class="form-control form-control-lg form-control-solid"
+                            placeholder="Company name" name="email" formControlName="email" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Email is required',
+                        control: candidateForm.controls['email']
+                        }"></ng-container>
+                    </div>
+                </div>
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Contact
+                            Phone</span></label>
+                    <div class="col-lg-8 fv-row">
+                        <div class="d-flex">
+                            <select2 [overlay]="overlay" formControlName="country_code" class="country-code form-control-solid"
+                            [data]="newCountryCodeList" id="selec2-2" (search)="onSearch($event)"></select2>
+                            <input type="tel" [maxlength]="15" [minlength]="8" pattern="[0-9]{8,15}"
+                            class="form-control form-control-lg form-control-solid" placeholder="Phone number"
+                            name="phone_number" formControlName="phone_number" />
+                        </div>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Country code is required',
+                            control: candidateForm.controls['country_code']
+                        }"></ng-container>
+                        <div
+                            *ngIf=" candidateForm.get('phone_number')?.invalid && ( candidateForm.get('phone_number')?.dirty ||  candidateForm.get('phone_number')?.touched)">
+                            <div *ngIf=" candidateForm.get('phone_number')?.errors?.pattern"
+                                class="fv-plugins-message-container invalid-feedback">
+                                Please enter a valid phone number with 8 to 15 digits.</div>
+                        </div>
+                        <div *ngIf="candidateFormError?.phone_number" class="alert-text text-danger font-weight-bold">
+                            {{ candidateFormError?.phone_number }}
+                        </div>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Phone Number is required',
+                            control: candidateForm.controls['phone_number']
+                        }"></ng-container>
+                    </div>
+                </div>
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6">
+                        <span class="required">Date of Birth</span>
+                    </label>
+                    <div class="col-lg-8 fv-row">
+                        <input type="date" class="form-control form-control-lg form-control-solid" [max]="maxDate"
+                            placeholder="Date of Birth" name="date_of_birth" formControlName="birthday" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Date of Birth is required',
+                        control: candidateForm.controls['birthday']
+                      }"></ng-container>
+                        <ng-container *ngIf="candidateForm.controls['birthday'].hasError('dateInvalid')">
+                            <div class="text-danger">The date cannot be today or in the future.</div>
+                        </ng-container>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Gender</span></label>
+                    <div class="col-lg-8 fv-row display-inherit">
+                        <div class="inline-block pl-1 me-8">
+                            <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2"
+                                id="male" value="1" />
+                            <label class="fs-5 fw-bold form-label mb-2 pl-5px" for="male">
+                                <span>Male</span>
+                            </label>
+                        </div>
+                        <div class="border-none inline-block pl-1 me-8">
+                            <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2"
+                                id="female" value="2" />
+                            <label class="fs-5 fw-bold form-label mb-2 pl-5px" for="female">
+                                <span>Female</span>
+                            </label>
+                        </div>
+                        <div class="border-none inline-block pl-1 me-8">
+                            <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2"
+                                id="other" value="3" />
+                            <label class="fs-5 fw-bold form-label mb-2 pl-5px" for="other">
+                                <span>Other</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="card mb-5 mb-xl-10">
+            <div class="card-header border-0 cursor-pointer" role="button" data-bs-toggle="collapse"
+                data-bs-target="#kt_account_signin_method">
+                <div class="card-title m-0">
+                    <h3 class="fw-bold m-0">KYC</h3>
+                </div>
+            </div>
+            <div id="kt_account_settings_persona_address" class="collapse show">
+                <div class="card-body border-top p-9">
+                    <ng-container [formGroup]="addressForm">
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="">Country</span></label>
+                            <div class="col-lg-8 fv-row">
+                                <select2 [overlay]="overlay" class="form-control form-control-solid" [data]="newCountry"
+                                    formControlName="country" id="selec2-2"></select2>
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label  fw-bold fs-6">State</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="State" name="state" formControlName="state" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label  fw-bold fs-6">City</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="City" name="city" formControlName="city" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label  fw-bold fs-6">Postal Code</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" [maxlength]="6" [minlength]="6" pattern="[0-9]{6}"
+                                    class="form-control form-control-lg form-control-solid" placeholder="Postal Code"
+                                    name="postal_code" formControlName="postal_code" />
+                                <div *ngIf=" addressForm.get('postal_code')?.errors?.pattern"
+                                    class="fv-plugins-message-container invalid-feedback">Please enter a valid 6-digit
+                                    Zipcode.</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label  fw-bold fs-6">Address Line 1</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="Address Line 1" name="address_line_1"
+                                    formControlName="address_line_1" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label  fw-bold fs-6">Address Line 2</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="Address Line 2" name="address_line_2"
+                                    formControlName="address_line_2" />
+                            </div>
+                        </div>
+                    </ng-container>
+                    <ng-container [formGroup]="candidateForm">
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label  fw-bold fs-6">Pan No</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" [maxlength]="10" [minlength]="10"
+                                    class="form-control form-control-lg form-control-solid" placeholder="Pan No"
+                                    formControlName="pan_no" />
+                                <div *ngIf=" candidateForm.get('pan_no')?.errors?.pattern"
+                                    class="fv-plugins-message-container invalid-feedback">Please enter a valid PAN No.
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <div class="row mb-6">
+                        <label class="col-lg-4 col-form-label  fw-bold fs-6">KYC Document</label>
+                        <div class="col-lg-8 fv-row">
+                            <input type="file" class="form-control form-control-lg form-control-solid"
+                                placeholder="KYC Document" name="kyc_document" (change)="onFileSelect($event)" />
+                            <div *ngIf="candidateForm.value.kyc_document && candidateForm.value.kyc_document.includes('https')"
+                                class="col-xl-5" (click)="downloadfile(candidateForm.value.kyc_document)">
+                                <div class="d-flex flex-column">
+                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                                        data-bs-target="#kt_modal_upload">
+                                        <span class="svg-icon svg-icon-2">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path opacity="0.3" d="M10 4H21C21.6 4 22 4.4 22 5V7H10V4Z"
+                                                    fill="currentColor" />
+                                                <path
+                                                    d="M10.4 3.60001L12 6H21C21.6 6 22 6.4 22 7V19C22 19.6 21.6 20 21 20H3C2.4 20 2 19.6 2 19V4C2 3.4 2.4 3 3 3H9.20001C9.70001 3 10.2 3.20001 10.4 3.60001ZM16 11.6L12.7 8.29999C12.3 7.89999 11.7 7.89999 11.3 8.29999L8 11.6H11V17C11 17.6 11.4 18 12 18C12.6 18 13 17.6 13 17V11.6H16Z"
+                                                    fill="currentColor" />
+                                                <path opacity="0.3"
+                                                    d="M11 11.6V17C11 17.6 11.4 18 12 18C12.6 18 13 17.6 13 17V11.6H11Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </span>
+                                        Download File</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+
+        <div class="row w-100">
+            <div class="card-footer d-flex py-6 px-9 w-50">
+                <button type="button" class="btn btn-secondary" [disabled]="isLoading" (click)="Cancel()">
+                    <ng-container *ngIf="!isLoading">Cancel</ng-container>
+                </button>
+            </div>
+            <div *ngIf="userAccess?.is_create || userAccess?.is_update" class="card-footer d-flex justify-content-end py-6 px-9 w-50">
+                <button type="button" *ngIf="!isAccessFromMyProfile" class="btn btn-primary" [disabled]="isLoading" (click)="saveSettings()">
+                    <ng-container *ngIf="!isLoading">Save Changes</ng-container>
+                    <ng-container *ngIf="isLoading">
+                        <span clas="indicator-progress" [style.display]="'block'">
+                            Please wait...{{ " " }}
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </ng-container>
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

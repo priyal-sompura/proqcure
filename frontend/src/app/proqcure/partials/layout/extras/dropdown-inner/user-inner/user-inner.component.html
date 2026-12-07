@@ -1,0 +1,35 @@
+<ng-container *ngIf="user$ | async as _user">
+  <div class="menu-item px-0">
+    <div class="menu-content d-flex flex-column align-items-center px-3">
+      <!-- <div class="d-flex flex-column"> -->
+        <div class="fw-bolder d-flex align-items-center fs-5">
+          {{ _user.first_name }} {{ _user.last_name }}
+        </div>
+        <a class="d-flex align-items-center fs-8 fw-bold text-muted text-hover-primary cursor-pointer">
+          <span [inlineSVG]="'./assets/media/icons/duotune/communication/com011.svg'"
+              class="svg-icon svg-icon-4 me-1"></span>
+          {{_user.email}}
+      </a>
+      <!-- </div> -->
+    </div>
+  </div>
+
+  <div class="separator my-2"></div>
+
+  <div class="menu-item px-5">
+    <a (click)="navigate()" class="menu-link px-5"> My Profile </a>
+  </div>
+
+  <!-- <div class="separator my-2"></div> -->
+  <!-- <div class="menu-item px-5">
+    <a (click)="redirectToNewPassword()" class="menu-link px-5 cursor-pointer">
+      Change Password
+    </a>
+  </div> -->
+
+  <div class="separator my-2"></div>
+
+  <div class="menu-item px-5">
+    <a (click)="logout()" class="menu-link px-5 cursor-pointer"> Log Out </a>
+  </div>
+</ng-container>

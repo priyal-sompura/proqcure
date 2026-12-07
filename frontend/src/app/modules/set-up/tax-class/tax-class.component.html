@@ -1,0 +1,209 @@
+<div id="taxclass" class="card-header border-0 pt-5">
+    <h3 class="card-title align-items-start flex-column">
+        <span class="card-label fw-bolder fs-3 mb-1">Tax Class</span>
+        <span class="text-muted mt-1 fw-bold fs-7">Total: {{ taxclass?.count ?? 0}}</span>
+    </h3>
+    <div class="d-flex align-items-center">
+      <app-search [name]="'TaxClass'" (buttonClicked)="search($event)"></app-search>
+        <div *ngIf="userAccess.is_create" class="card-toolbar">
+            <a class="btn btn-sm btn-primary me-3 cursor-pointer" (click)="openModal()">
+                Create
+            </a>
+        </div>
+    </div>
+</div>
+<div class="card-body py-4">
+    <div class="table-responsive custom-table-responsive">
+        <table class="table align-middle gs-0 gy-4">
+            <thead>
+                <tr class="fw-bolder text-muted p-2 bg-light"style="text-transform: uppercase;">
+                    <th class="min-w-100px px-3 rounded-start">
+                        <span class="cursor-pointer" (click)="sortTaxClass('name')">Name
+                        <i class="bi cursor-pointer"[ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-100px text-center" >
+                        <span class="cursor-pointer" (click)="sortTaxClass('updated_at')"> Date
+                        <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-100px text-center" >
+                       <span class="cursor-pointer" (click)="sortTaxClass('type')"> Type
+                        <i class="bi cursor-pointer"[ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-100px text-center" >
+                        <span class="cursor-pointer" (click)="sortTaxClass('value')">Value
+                        <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="text-center min-w-100px rounded-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody *ngIf="taxclass?.results?.length > 0">
+                <tr *ngFor="
+                let taxclass of taxclass?.results
+                | paginate : { itemsPerPage: limit, currentPage: page, totalItems: taxclass?.count}">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="symbol symbol-50px me-6">
+                            </div>
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ taxclass.name }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="min-w-125px text-center">
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ taxclass.updated_at | date : "MMM d, y" }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="min-w-125px text-center mb-5">
+                            <div class="symbol symbol-50px me-6">
+                            </div>
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ taxclass.type === 1 ? 'Percentage' : 'Fixed' }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="min-w-125px text-center mb-5">
+                            <div class="symbol symbol-50px me-6">
+                            </div>
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ taxclass.value }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td *ngIf="userAccess.is_read" class="text-center">
+                        <a *ngIf="userAccess.is_read" (click)="openModal(taxclass, true)" class="fa fa-eye btn-sm px-1 py-7 me-2 cursor-pointer" ngbTooltip="View Taxclass">
+                        </a>
+                        <a *ngIf="userAccess.is_update" (click)="openModal(taxclass)" class="fa fa-edit fs-7 btn-active-color-primary py-7 btn-sm px-1 me-2 cursor-pointer" ngbTooltip="Update Taxclass">
+                        </a>
+                        <a *ngIf="userAccess.is_delete" (click)="delete(taxclass.name,taxclass.id)" class="fa fa-trash text-danger btn-sm py-7 px-1 cursor-pointer" ngbTooltip="Delete Taxclass">
+                        </a>
+                      </td>
+                </tr>
+            </tbody>
+            <tbody class="fw-bold text-gray-600" *ngIf="taxclass?.results?.length == 0">
+                <tr class="odd">
+                    <td valign="top" colspan="7" class="dataTables_empty text-center">No matching records found</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <app-pagination *ngIf="taxclass?.results?.length > 0" #pagination
+        [paginationConfig]="paginationConfig"></app-pagination>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <div id="kt_app_content" class="app-content flex-column-fluid">
+        <div id="kt_app_content_container" class="app-container container-xxl">
+            <div class="card-body">
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="kt_ecommerce_settings_general" role="tabpanel">
+                        <form id="kt_ecommerce_settings_general_form" [formGroup]="taxclassForm">
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Name</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+                                    <input type="text" class="form-control form-control-solid" formControlName="name"
+                                        value="" [readonly]="isView" />
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Name is required',
+                                        control: taxclassForm.controls['name']
+                                    }"></ng-container>
+                                    <div *ngIf="loginFormError?.detail" class="alert-text text-danger font-weight-bold">
+                                        {{ loginFormError?.detail }}
+                                    </div>
+                                    <div *ngIf="loginFormError?.non_field_errors"
+                                        class="alert-text text-danger font-weight-bold">
+                                        <ng-container
+                                            *ngIf="loginFormError?.non_field_errors == 'The fields organization, name must make a unique set.'">
+                                            Tax Class with this name already exist!
+                                        </ng-container>
+                                        <ng-container
+                                            *ngIf="loginFormError?.non_field_errors != 'The fields organization, name must make a unique set.'">
+                                            {{ loginFormError?.non_field_errors[0] }}
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Type</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+                                    <select2 [overlay]="overlay" formControlName="type"
+                                        class="form-control form-control-solid" [data]="newTaxClass" id="selec2-2">
+                                    </select2>
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: ' Type is required',
+                                        control: taxclassForm.controls['type']
+                                    }"></ng-container>
+                                </div>
+                            </div>
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Value</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+                                    <input type="number" [min]="0" class="form-control form-control-solid" formControlName="value"
+                                        value="" [readonly]="isView" />
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Value is required',
+                                        control: taxclassForm.controls['value']
+                                    }"></ng-container>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

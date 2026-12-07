@@ -1,0 +1,7 @@
+<div class="d-flex flex-stack flex-wrap pt-10 justify-content-center justify-content-md-between">
+    <div class="float-left">
+        {{paginationText()}}
+    </div>
+    <pagination-controls (pageChange)="pageChangeEvent($event)" previousLabel="" nextLabel=""
+        class="float-right"></pagination-controls>
+</div>

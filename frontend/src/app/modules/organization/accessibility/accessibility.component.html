@@ -1,0 +1,166 @@
+<div class="card mb-5 mb-xl-8">
+  <div class="card-header border-0 pt-5" *ngIf="listTable">
+    <div class="card-title">
+      <app-search [name]="'Role'" (buttonClicked)="search($event)"></app-search>
+    </div>
+    <div class="card-toolbar my-4">
+      <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
+        <button *ngIf="userAccess.is_create" type="button" class="btn btn-primary" data-bs-toggle="modal" (click)="openModal()"
+          data-bs-target="#kt_modal_add_user">
+          Create Role
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="listTable" class="card-body py-3" role="tabpanel" aria-labelledby="kt_billing_year">
+    <div class="table-responsive custom-table-responsive">
+      <table class="table table-row-bordered align-middle gy-4 gs-9">
+        <thead class="border-bottom border-gray-200 fs-6 text-gray-600 fw-bold bg-light bg-opacity-75">
+          <tr>
+            <td class="min-w-150px">NAME</td>
+            <td class="min-w-250px">DATE</td>
+            <td class="min-w-150px">ACTIONS</td>
+          </tr>
+        </thead>
+        <tbody id="td-none" class="fw-semibold text-gray-600" *ngIf="roles?.results?.length > 0">
+          <tr
+            *ngFor="let role of roles?.results | paginate : { itemsPerPage: itemsPerPage, currentPage: page, totalItems: roles?.count }">
+            <td>
+              <a>{{role.name}}</a>
+            </td>
+            <td>
+              {{ role.created_at | date:'MMM dd, yyyy' }}
+            </td>
+            <td class="text-end d-flex">
+              <a (click)="openModal(role, true)" *ngIf="userAccess.is_read" ngbTooltip="View" class="fa fa-eye btn-sm px-4 py-4 me-2 cursor-pointer">
+              </a>
+              <a (click)="openModal(role)" *ngIf="userAccess.is_update" ngbTooltip="Edit"
+                class="fa fa-edit fs-7 btn-active-color-primary py-4 btn-sm px-4 me-2 cursor-pointer">
+              </a>
+              <a (click)="delete(role)" *ngIf="userAccess.is_delete" ngbTooltip="Delete" class="fa fa-trash text-danger btn-sm py-4 px-4 cursor-pointer">
+              </a>
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="fw-bold text-gray-600" *ngIf="roles?.results?.length == 0">
+          <tr class="odd">
+            <td valign="top" colspan="7" class="dataTables_empty text-center">No matching records found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <app-pagination *ngIf="roles?.results?.length > 0" #pagination
+      [paginationConfig]="paginationConfig"></app-pagination>
+  </div>
+
+  <div *ngIf="!listTable" id="kt_account_profile_details" class="collapse h-100 show">
+    <form [formGroup]="roleForm" class="form">
+      <div class="card-body tab-pane fade show active h-100 border-top p-9">
+        <!-- Role Name field -->
+        <div class="row mb-6">
+          <label class="col-lg-4 col-form-label required fw-bold fs-6">Role Name</label>
+          <div class="col-lg-8 fv-row">
+            <input name="name" formControlName="name" type="text"
+              class="form-control form-control-lg form-control-solid" placeholder="Role Name" [readonly]="isView" />
+            <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Role Name is required',
+                    control: roleForm.controls['name']
+                  }"></ng-container>
+          </div>
+        </div>
+
+        <!-- Title and checkboxes -->
+        <div class="row mb-6 bg-light">
+          <label class="col-lg-4 col-form-label fw-bold fs-6">Title</label>
+          <div class="col-lg-8 fv-row">
+            <div class="d-flex align-items-center mt-3 justify-content-evenly">
+              <label class="fs-5 fw-bold form-label"><span
+                  class="fw-bold fs-6">VIEW</span></label>
+              <label class="fs-5 fw-bold form-label"><span
+                  class="fw-bold fs-6">CREATE</span></label>
+              <label class="fs-5 fw-bold form-label"><span
+                  class="fw-bold fs-6">EDIT</span></label>
+              <label class="fs-5 fw-bold form-label"><span
+                  class="fw-bold fs-6">DELETE</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="row" *ngFor="let artifact of artifacts">
+          <label class="col-lg-4 col-form-label fw-bold fs-6" [ngClass]="artifact.children ? '' : 'ps-10'">
+            <i class="bi me-3 cursor-pointer" *ngIf="artifact.children" (click)="toggleSorting(artifact.id)"
+              [ngClass]="isDescending && isDescendingId == artifact.id ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+            {{ artifact.name }}
+          </label>
+          <div class="col-lg-8 fv-row">
+            <div class="d-flex align-items-center mt-3 justify-content-evenly">
+              <label class="form-check form-check-inline form-check-solid me-0 ps-0"
+                *ngFor="let action of ['is_read','is_create','is_update','is_delete']" for="{{ artifact.id }}">
+                <input class="form-check-input cursor-pointer" [disabled]="isView" [readonly]="isView" type="checkbox"
+                  id="{{ artifact.id }}" (click)="setArtifactMapping(artifact, action, $event)"
+                  value="{{ isChecked(artifact, action) }}" [checked]="isChecked(artifact, action)" />
+              </label>
+            </div>
+          </div>
+          <div class="separator separator-dashed my-1"></div>
+          <div *ngIf="isDescending && isDescendingId == artifact.id">
+            <div class="row" *ngFor="let child of artifact?.children">
+              <label class="col-lg-4 col-form-label fw-bold fs-6 ps-15" (click)="toggleSortingChild(child.id)">
+                <i class="bi me-3 cursor-pointer" *ngIf="child?.children?.length > 0" [ngClass]="child.isDescending && child.isDescendingId == child.id ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+                {{ child.name }}
+              </label>
+              <div class="col-lg-8 fv-row">
+                <div class="d-flex align-items-center mt-3 justify-content-evenly">
+                  <label class="form-check form-check-inline form-check-solid me-0 ps-0"
+                    *ngFor="let action of ['is_read','is_create','is_update','is_delete']" for="{{ child.id }}">
+                    <input [readonly]="isView" [disabled]="isView" class="form-check-input cursor-pointer " type="checkbox"
+                      id="{{ child.id }}" (click)="setArtifactMapping(artifact, action, $event, child)"
+                      value="{{ isChecked(artifact, action, child) }}" [checked]="isChecked(artifact, action, child)" />
+                  </label>
+                </div>
+              </div>
+              <div class="separator separator-dashed my-1"></div>
+              <!-- Add grandchildren here -->
+              <div *ngIf="child.children && (child.isDescending && child.isDescendingId == child.id)">
+                <div class="row mb-6 ms-6" *ngFor="let grandchild of child.children">
+                  <label class="col-lg-4 col-form-label fw-bold fs-6">{{ grandchild.name }}</label>
+                  <div class="col-lg-8 fv-row">
+                    <div class="d-flex align-items-center mt-3 justify-content-evenly">
+                      <label class="form-check form-check-inline form-check-solid me-5"
+                        *ngFor="let action of ['is_read','is_create','is_update','is_delete']" for="{{ grandchild.id }}">
+                        <input [readonly]="isView" [disabled]="isView" class="form-check-input" type="checkbox"
+                          id="{{ grandchild.id }}" (click)="setArtifactMapping(artifact, action, $event, child, grandchild)"
+                          value="{{ isChecked(artifact, action, child, grandchild) }}" [checked]="isChecked(artifact, action, child, grandchild)" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="separator separator-dashed my-4"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row w-100">
+        <div class="card-footer d-flex py-6 px-9 w-50">
+          <button type="button" class="btn btn-secondary" (click)="selectTab('')">Cancel</button>
+        </div>
+
+        <div *ngIf="!isView" class="card-footer d-flex justify-content-end py-6 px-9 w-50">
+          <button type="button" class="btn btn-primary" (click)="submit()">Save Changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+  <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+    <div class="fv-plugins-message-container">
+      <span role="alert">
+        {{ message }}
+      </span>
+    </div>
+  </ng-container>
+</ng-template>

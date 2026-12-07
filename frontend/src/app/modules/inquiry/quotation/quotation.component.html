@@ -1,0 +1,294 @@
+<div id="kt_app_content_container">
+    <div class="card" [formGroup]="addQuotationForm">
+        <div class="card-body">
+            <div class="row mb-6">
+                <label class="col-sm-2 col-form-label fw-bold fs-6">
+                    <span>Inquiry Number</span>
+                </label>
+                <div class="col-sm-4">
+                    <input type="text" class="form-control " placeholder="Inquiry Number" name="inq_number"
+                        formControlName="inq_number" [readOnly]="true" />
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive custom-table-responsive" formArrayName="quotation_items" *ngIf="showTable">
+            <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_ecommerce_category_table">
+                <thead class="border-bottom border-gray-200 fs-6 text-gray-900 fw-bold bg-light bg-opacity-75">
+                    <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+                        <th></th>
+                        <th class="min-w-70px">Sr. No.</th>
+                        <th class="min-w-100px">Part NO.</th>
+                        <th class="text-start min-w-100px">Product Name</th>
+                        <th class="text-start min-w-100px">Product Description</th>
+                        <th class="text-start min-w-100px">Product Size</th>
+                        <th class="text-start min-w-100px">MR QTY</th>
+                        <th class="text-start min-w-100px">INQ QTY</th>
+                        <th class="text-start min-w-100px">UOM</th>
+                        <th class="text-start min-w-100px">Selling Price</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-500 fw-semibold"
+                    *ngFor="let item of documentClassArray?.controls; let i = index">
+                    <tr class="text-bold me-2" [formGroupName]="i" *ngIf="isShow">
+                        <td></td>
+                        <td>{{ i+1 }}</td>
+                        <td>
+                            <input type="text" class="form-control" formControlName="part_no" value=""
+                                [readOnly]="true" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" formControlName="product_name" value=""
+                                [readOnly]="true" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" formControlName="product_description" value=""
+                                [readOnly]="true" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="number" [min]="0" class="form-control" formControlName="product_size" value=""
+                                [readOnly]="true" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="number" [min]="0" class="form-control" formControlName="mr_qty" value="" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="number" [min]="0" class="form-control" formControlName="inq_qty" value=""
+                                (input)="checkInqQty($event,i)" />
+                            <div *ngIf="isQuotationError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            Inquiry Quantity should be less than MR Quantity
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" formControlName="uom" value="" [readOnly]="true" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="number" [min]="0" class="form-control" formControlName="selling_price" value="" />
+                            <div *ngIf="isError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">
+                                            {{ errorMessage }}
+                                        </span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="text-bold me-2" *ngIf="productSpecification && productSpecification[i]">
+                        <td *ngFor="let specification of productSpecification[i].product_specification">
+                            {{getSpecificationName(specification?.key) ?? '-'}} : {{ specification?.value }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-responsive custom-table-responsive" formArrayName="quotation_items" *ngIf="!showTable">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_ecommerce_category_table">
+                            <thead
+                                class="border-bottom border-gray-200 fs-6 text-gray-900 fw-bold bg-light bg-opacity-75">
+                                <tr>
+                                    <th class="text-start min-w-100px"></th>
+                                    <th class="text-start min-w-100px"></th>
+                                    <th class="text-start min-w-100px"></th>
+                                    <th class="text-start min-w-100px"></th>
+                                    <th class="text-start min-w-100px"></th>
+                                    <th class="text-start min-w-100px"></th>
+                                    <th class="text-start min-w-100px"></th>
+                                </tr>
+                            </thead>
+                            <thead
+                                class="border-bottom border-gray-200 fs-6 text-gray-900 fw-bold bg-light bg-opacity-75">
+                                <tr>
+                                    <th class="text-start min-w-100px">Sr. No.</th>
+                                    <th class="text-start min-w-100px">Part NO.</th>
+                                    <th class="text-start min-w-100px">Product Name</th>
+                                    <th class="text-start min-w-100px">Size</th>
+                                    <th class="text-start min-w-100px">INQ QTY</th>
+                                    <th class="text-start min-w-100px">UOM</th>
+                                    <th class="text-start min-w-100px"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-500 fw-semibold">
+                                <tr class="text-bold me-2"
+                                    *ngFor="let inquiryItems of inquiryData?.inquiry_items; let i = index">
+                                    <td>
+                                        <div class="text-muted fs-7">{{ i+1 }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="text-muted fs-7">{{ inquiryItems.boq_items[0].part_no ?? '-' }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-muted fs-7">{{ inquiryItems.boq_items[0].product_name }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="text-muted fs-7">{{ inquiryItems.boq_items[0].product_size }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="text-muted fs-7">{{ inquiryItems.boq_items[0].inq_qty }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="text-muted fs-7">{{ inquiryItems.boq_items[0].uom }}</div>
+                                    </td>
+                                    <td class="text-end d-flex">
+                                        <tr *ngIf="userAccess.is_read" (click)="openQuotationModal(inquiryItems.id)">
+                                            <i class="fa fa-eye fw-bold m-0 text-gray-800 me-3 cursor-pointer"></i>
+                                        </tr>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_ecommerce_category_table">
+                            <thead
+                                class="border-bottom border-gray-200 fs-6 text-gray-900 fw-bold bg-light bg-opacity-75">
+                                <tr class="d-flex" *ngFor="let inquiryItems of inquiryData?.inquiry_items;">
+                                    <div *ngFor="let quotation of inquiryItems?.quotation_items; let i = index">
+                                        <th colspan="2" class="text-start min-w-100px">{{quotation.supplier_name}}</th>
+                                    </div>
+                                </tr>
+                                <tr class="d-flex text-bold me-2 h-50"
+                                    *ngFor="let inquiryItems of inquiryData?.inquiry_items">
+                                    <div class="d-flex" *ngFor="let quotation of inquiryItems?.quotation_items; let i = index">
+                                        <th class="text-start min-w-100px">U/Rate</th>
+                                        <th class="text-start min-w-100px">Total</th>
+                                    </div>
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-500 fw-semibold">
+                                <tr class="d-flex text-bold me-2"
+                                    *ngFor="let inquiryItems of inquiryData?.inquiry_items">
+                                    <div class="d-flex" *ngFor="let quotation of inquiryItems?.quotation_items; let i = index">
+                                        <td class="min-w-100px text-muted fs-7">{{quotation.selling_price | currency:"₹"}}</td>
+                                        <td class="min-w-100px text-muted fs-7">{{quotation.selling_price*inquiryItems.boq_items[0].inq_qty | currency:"₹"}}</td>
+                                    </div>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-dashed my-6"></div>
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-sm-4">
+                    <button type="button" class="btn btn-danger" (click)="cancelInquiry()">Cancel</button>
+                </div>
+                <div class="col-sm-8 text-end" *ngIf="showTable">
+                    <button type="button" class="btn btn-primary me-2" (click)="createQuotation()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <form>
+        <div class="d-flex" *ngFor="let inquiryItemsSpecification of retreiveQuotationData?.boq_items[0].boqitems_specifications">
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Key</span>
+                </label>
+                <input type="text" class="form-control form-control-solid"
+                    value={{inquiryItemsSpecification.product_specification.name}} [readonly]="true" />
+            </div>
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Value</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" value={{inquiryItemsSpecification.value}}
+                    [readonly]="true" />
+            </div>
+        </div>
+        <div *ngIf="retreiveQuotationData?.boq_items[0].boqitems_specifications.length === 0">
+            <div class="fv-row mb-10">
+                No Data found
+            </div>
+        </div>
+    </form>
+</app-modal>
+
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

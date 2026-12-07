@@ -1,0 +1,682 @@
+<!--begin::Card-->
+<div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-10"
+    [ngClass]="(!allValuesSame(selectedSuppliers)) ? 'custom-background' : ''">
+    <div class="row">
+        <div class="col-8">
+            <div class="card-header pt-10">
+                <div class="d-flex align-items-center">
+                    <!--begin::Icon-->
+                    <div class="symbol symbol-circle me-5">
+                        <div class="symbol-label bg-transparent text-primary border border-secondary border-dashed">
+                            <!--begin::Svg Icon | path: icons/duotune/abstract/abs020.svg-->
+                            <span class="svg-icon svg-icon-2x svg-icon-primary">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M17.302 11.35L12.002 20.55H21.202C21.802 20.55 22.202 19.85 21.902 19.35L17.302 11.35Z"
+                                        fill="currentColor" />
+                                    <path opacity="0.3"
+                                        d="M12.002 20.55H2.802C2.202 20.55 1.80202 19.85 2.10202 19.35L6.70203 11.45L12.002 20.55ZM11.302 3.45L6.70203 11.35H17.302L12.702 3.45C12.402 2.85 11.602 2.85 11.302 3.45Z"
+                                        fill="currentColor" />
+                                </svg>
+                            </span>
+                            <!--end::Svg Icon-->
+                        </div>
+                    </div>
+                    <!--end::Icon-->
+                    <!--begin::Title-->
+                    <div class="d-flex flex-column">
+                        <h2 class="mb-1">Price Comparison</h2>
+                        <div class="text-muted fw-bold">
+                            <a>{{retreiveInqData?.project_name}}</a>
+                            <span class="mx-3">|</span>
+                            <a [ngbTooltip]="retreiveInqData?.project_description | stripHtml" placement="left"
+                                [innerHTML]="(retreiveInqData?.project_description?.length ?? 0) > 30 ? (retreiveInqData?.project_description?.substring(0, 30) + '...') : (retreiveInqData?.project_description ?? '-')"></a>
+                            <span class="mx-3">|</span>{{retreiveInqData?.date | date : "MMM d, y"}}
+                            <span class="mx-3">|</span>{{retreiveInqData?.inq_number}}
+                        </div>
+                    </div>
+                    <!--end::Title-->
+                </div>
+            </div>
+            <!--end::Card header-->
+            <!--begin::Card body-->
+            <div class="card-body pb-0">
+                <!--begin::Navs-->
+                <div class="d-flex overflow-auto h-55px">
+                    <ul
+                        class="nav nav-stretch nav-line-tabs nav-line-tabs-2x border-transparent fs-5 fw-semibold flex-nowrap">
+                        <li class="nav-item">
+                            <a class="nav-link text-active-primary me-6 cursor-pointer"
+                                (click)="openCurrencyConversions()">Currency Converter</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link cursor-pointer text-active-primary me-6 active"
+                                (click)="openFilter()">Filter</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-active-primary me-6 cursor-pointer" (click)="openModal()"> Smart
+                                Finder</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-active-primary me-6 cursor-pointer" (click)="openQA()">Quotation
+                                Analyser</a>
+                        </li>
+                        <!--end::Nav item-->
+                    </ul>
+                </div>
+                <!--begin::Navs-->
+            </div>
+        </div>
+        <div class="col-4" *ngIf="productIds?.length > 0 && allValuesSame(selectedSuppliers)">
+            <div class=" rounded-3 p-2">
+                <span class="d-block text-center fs-6 fw-bold lh-1 mb-3 badge badge-success custom-bg-color p-1">
+                    <i class="bi bi-buildings-fill text-white fs-5 me-2"></i>
+                    {{this.selectedSupplierName[0]?.supplier_name}}
+                </span>
+                <div class="d-flex mb-2 align-items-center badge badge-success custom-bg-color">
+
+                    <div class="d-flex align-items-center flex-stack flex-wrap d-grid gap-1 flex-row-fluid">
+                        <!--begin::Content-->
+                        <div class="ms-3">
+                            <!--begin::Title-->
+                            <span class="fw-bold fs-6">Subtotal</span>
+                        </div>
+                        <!--end::Content-->
+                        <!--begin::Wrapper-->
+                        <div class="d-flex align-items-center">
+                            <!--begin::Number-->
+                            <span class="fw-bold fs-7 me-3">
+                                {{getTotalOtherCharges().netTotal | number:'1.2-2'}}</span>
+                        </div>
+                        <!--end::Wrapper-->
+                    </div>
+                    <!--end::Container-->
+                </div>
+                <!--end::Item-->
+                <!--begin::Separator-->
+                <div class="d-flex align-items-center">
+
+                    <div class="d-flex align-items-end flex-stack flex-wrap d-grid gap-1 flex-row-fluid">
+                        <!--begin::Content-->
+                        <div class="ms-3">
+                            <!--begin::Title-->
+                            <div class="d-flex align-items-center">
+                                <a class="text-gray-800 fw-bold text-hover-primary fs-6 required"
+                                    [ngbTooltip]="showProductTaxText(this.selectedSupplierName[0]?.discount)">Discounts
+                                </a>
+
+                                <i class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 ms-3 cursor-pointer"
+                                    ngbTooltip="Applied for entire Quotation"></i>
+                            </div>
+                        </div>
+                        <!--end::Content-->
+                        <!--begin::Wrapper-->
+                        <div class="d-flex align-items-center">
+                            <!--begin::Number-->
+                            <span class="text-success fw-bold fs-7 me-5">
+                                {{getTotalOtherCharges().totalDiscount | number:'1.2-2'}}</span>
+                        </div>
+                        <!--end::Wrapper-->
+                    </div>
+                    <!--end::Container-->
+                </div>
+                <div class="d-flex align-items-center">
+
+                    <div class="d-flex align-items-end flex-stack flex-wrap d-grid gap-1 flex-row-fluid">
+                        <!--begin::Content-->
+                        <div class="ms-3">
+                            <!--begin::Title-->
+                            <div class="d-flex align-items-center">
+                                <a class="text-gray-800 fw-bold d-flex text-hover-primary fs-6 required"
+                                    [ngbTooltip]="showProductTaxText(this.selectedSupplierName[0]?.other_expenses)">Other
+                                    Charges</a>
+
+                                <i class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 ms-3 cursor-pointer"
+                                    ngbTooltip="Applied for entire Quotation"></i>
+                            </div>
+                        </div>
+                        <!--end::Content-->
+                        <!--begin::Wrapper-->
+                        <div class="d-flex align-items-center">
+                            <!--begin::Number-->
+                            <span class="text-danger fw-bold fs-7 me-5">
+                                {{getTotalOtherCharges().totalOtherExpenses | number:'1.2-2'}}</span>
+                        </div>
+                        <!--end::Wrapper-->
+                    </div>
+                    <!--end::Container-->
+                </div>
+
+                <div class="separator separator-dashed my-2"></div>
+                <div class="d-flex align-items-center badge badge-success custom-bg-color">
+
+                    <div class="d-flex align-items-center flex-stack flex-wrap d-grid gap-1 flex-row-fluid">
+                        <!--begin::Content-->
+                        <div class="ms-3">
+                            <!--begin::Title-->
+                            <span class="fw-bold fs-5">Total</span>
+                        </div>
+                        <!--end::Content-->
+                        <!--begin::Wrapper-->
+                        <div class="d-flex align-items-center">
+                            <!--begin::Number-->
+                            <span
+                                class="fw-bold fs-5 me-3">{{getConvertedCurrency(this.selectedSupplierName[0]?.currency,this.selectedSupplierName[0]?.currency_name)}}
+                                {{getTotalOtherCharges().finalTotal | number:'1.2-2'}}</span>
+                        </div>
+                        <!--end::Wrapper-->
+                    </div>
+                    <!--end::Container-->
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<!--end::Card-->
+<div class="card mb-5" *ngFor="let item of priceComparisionData?.results">
+    <!--begin::Card header-->
+    <div class="card-header card-header-stretch border-bottom border-gray-200">
+        <!--begin::Title-->
+        <div class="card-title">
+            <i class="bi me-3 cursor-pointer"
+                [ngClass]="isDescending && isDescendingId === item.id ? 'bi-chevron-down' : 'bi-chevron-right'"
+                (click)="toggleSorting(item.id)"></i>
+            <!--end::Svg Icon-->
+            <div class="d-flex flex-column">
+                <div class="d-flex align-items-center">
+                    <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{item?.product_name}}</a>
+                    <span class="mx-3">|</span>
+                    <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{item.part_no}}</a>
+                    <!-- <span class="mx-3">|</span> -->
+                    <!-- <i  [ngbTooltip]="getSpecification(item.product_specification_data)"  class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 me-3 cursor-pointer" ></i> -->
+                </div>
+                <div class="text-muted fw-bold">
+                    <span class="text-muted fw-semibold text-muted d-block fs-6"
+                        [ngbTooltip]="item?.product_description | stripHtml" placement="top"
+                        [innerHTML]="(item?.product_description?.length ?? 0) > 50 ? (item?.product_description?.substring(0, 50) + '...') : (item?.product_description ?? '-')"></span>
+                </div>
+            </div>
+        </div>
+        <!--end::Title-->
+        <!--begin::Toolbar-->
+        <div class="card-toolbar m-0">
+            <!--begin::Tab nav-->
+            <ul class="nav nav-stretch nav-line-tabs border-transparent" role="tablist">
+                <!--begin::Tab nav item-->
+                <li class="nav-item" role="presentation">
+                    <a id="kt_billing_6months_tab" class="nav-link fs-5 fw-semibold me-3 active" data-bs-toggle="tab"
+                        role="tab">{{filterbySupplier(item)}}</a>
+                </li>
+            </ul>
+            <!--end::Tab nav-->
+        </div>
+        <!--end::Toolbar-->
+    </div>
+    <!--end::Card header-->
+    <!--begin::Tab Content-->
+    <div class="tab-content" [ngClass]="isDescending && isDescendingId === item.id ? '':'d-none'">
+        <!--begin::Tab panel-->
+        <div id="kt_billing_months" class="card-body p-0 tab-pane fade show active" role="tabpanel"
+            aria-labelledby="kt_billing_months">
+            <!--begin::Table container-->
+            <div class="table-responsive">
+                <!--begin::Table-->
+                <table class="table table-row-bordered align-middle gy-4 gs-9">
+                    <thead class="border-bottom border-gray-200 fs-6 text-gray-600 fw-bold bg-light bg-opacity-75">
+                        <tr>
+                            <td class="ps-0"></td>
+                            <td class="min-w-100px text-start">SUPPLIER NAME</td>
+                            <td class="min-w-250px">PRODUCT NAME</td>
+                            <td class="w-50px">SPEC.</td>
+                            <td class="w-50px">INQ QTY</td>
+                            <td class="w-50px">QTN QTY</td>
+                            <td class="w-100px text-end">U/PRICE</td>
+                            <td class="w-50px text-end" *ngIf="filterData?.discount">DISC.</td>
+                            <td class="w-100px text-end" *ngIf="filterData?.tax">TAX</td>
+                            <td class="w-100px text-end">NET U/PRICE</td>
+                            <td class="w-100px text-end">TOTAL AMOUNT</td>
+                            <td class="w-50px text-start">T&C/ <br> REMARK</td>
+                            <td class="w-100px">DELIVERY DATE</td>
+                        </tr>
+                    </thead>
+                    <tbody class="fw-semibold text-gray-600" id="td-none">
+                        <!--begin::Table row-->
+
+                        <!-- {{ supplierList?.results | json }} -->
+
+                        <ng-container *ngFor="let supplier of supplierList?.results">
+                            <ng-container *ngIf="item.quotations;">
+                                <ng-container *ngIf="hasQuotationForSupplier(item.quotations, supplier.id);">
+                                    <ng-container *ngFor="let rate of item.quotations">
+                                        <ng-container *ngIf="rate.supplier === supplier.id">
+                                            <tr>
+                                                <th class="ps-1">
+                                                    <label class="form-check form-check-custom form-check-solid py-0">
+                                                        <input class="form-check-input"
+                                                            (change)="toggleCheckbox(supplier.id,rate,item)"
+                                                            type="radio" [id]="item.id"
+                                                            [name]="'payment_method_' + item.id" />
+                                                    </label>
+                                                </th>
+                                                <td>{{rate.supplier_name}}</td>
+                                                <td class="min-w-250px">
+                                                    <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{
+                                                        rate.product_name ?? '-' }}</a>
+                                                    <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                        [ngbTooltip]="rate?.product_description | stripHtml"
+                                                        placement="left"
+                                                        [innerHTML]="(rate?.product_description?.length ?? 0) > 30 ? (rate?.product_description?.substring(0, 30) + '...') : (rate?.product_description ?? '-')"></span>
+                                                </td>
+                                                <td class="w-50px">
+                                                    <span (click)="specOpenModal(item,rate.quotation_product_specification_data)" class="svg-icon svg-icon-2 cursor-pointer">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                                            version="1.1" id="Layer_1" x="0px" y="0px" viewBox="0 0 550 550"
+                                                            style="enable-background:new 0 0 550 550;" xml:space="preserve">
+                                                            <path style="fill:#111111;" d="M419,35H131c-52.8,0-96,43.2-96,96v288c0,52.8,43.2,96,96,96h288c52.8,0,96-43.2,96-96V131  C515,78.2,471.8,35,419,35z" />
+                                                            <g id="_x37_617_-_Work">
+                                                                <g>
+                                                                    <path style="fill:#FFFFFF;" d="M172.6,167.6h89.8c3.7,0,6.6-3,6.6-6.6v-5.7c0-0.1,0-0.2,0-0.3s0-0.2,0-0.3V133v-0.1v-0.1v-6.5    c0-3.7-3-6.6-6.6-6.6h-89.8c-3.7,0-6.6,3-6.6,6.6v28.4c0,0.1,0,0.2,0,0.3s0,0.2,0,0.3v5.7C165.9,164.6,168.9,167.6,172.6,167.6z" />
+                                                                    <path style="fill:#FFFFFF;" d="M310.4,155v127.6l2-2c1.5-1.5,4-1.5,5.6,0l6.6,6.6V136.9H277V151h29.5    C308.6,151,310.4,152.8,310.4,155z" />
+                                                                    <path style="fill:#FFFFFF;" d="M288.6,399.1c0-1,0.4-2.1,1.2-2.8l0.2-0.2H128.5c-2.2,0-3.9-1.8-3.9-3.9V155c0-2.2,1.8-3.9,3.9-3.9    H158v-14.2h-47.6v273.4h187.8l-8.4-8.4C289.1,401.1,288.6,400.1,288.6,399.1z" />
+                                                                    <path style="fill:#FFFFFF;" d="M158,158.9h-25.5v229.3h165.4l4.6-4.6v-3.3c-1.2-2.6-2.3-5.2-3.1-7.9H280c-2.2,0-3.9-1.8-3.9-3.9    v-5.1h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.2h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.8    c0-2.2,1.8-3.9,3.9-3.9h19.4c1.1-3.5,2.5-6.9,4.2-10.1L289.7,309c-1.5-1.5-1.5-4,0-5.6l12.7-12.7V158.9h-25.5v2    c0,8-6.5,14.5-14.5,14.5h-89.8c-8,0-14.5-6.5-14.5-14.5v-2H158z M189.2,212.1h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,213.8,187,212.1,189.2,212.1z M189.2,225.2h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,226.9,187,225.2,189.2,225.2z M189.2,255.5h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9S187,255.5,189.2,255.5z M189.2,268.6h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-100    c-2.2,0-3.9-1.8-3.9-3.9S187,268.6,189.2,268.6z M189.2,298.9H271c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-81.8    c-2.2,0-3.9-1.8-3.9-3.9C185.3,300.7,187,298.9,189.2,298.9z M189.2,312h88.4c2.2,0,3.9,1.8,3.9,3.9s-1.8,3.9-3.9,3.9h-88.4    c-2.2,0-3.9-1.8-3.9-3.9S187,312,189.2,312z M171.3,362.5H152v-19.3h19.3V362.5z M171.3,319.1H152v-19.3h19.3V319.1z M171.3,275.6    H152v-19.3h19.3V275.6z M171.3,212.9v19.3H152v-19.3H171.3z" />
+                                                                    <path style="fill:#FFFFFF;" d="M411.1,382.6c0-0.1,0-0.2,0-0.2c0-0.1,0-0.1,0-0.2c0-0.1,0-0.1,0.1-0.2v-0.1c0,0,0,0,0-0.1    c0-0.1,0.1-0.2,0.1-0.3c0,0,0-0.1,0.1-0.1c0,0,0-0.1,0.1-0.1c2.5-4.3,4.4-9,5.7-13.8c0-0.1,0-0.1,0-0.1l0,0c0-0.1,0.1-0.2,0.1-0.3    c0.1-0.1,0.1-0.3,0.2-0.4c0.1-0.2,0.3-0.4,0.4-0.6c0.1-0.1,0.2-0.2,0.3-0.3c0.1-0.1,0.2-0.2,0.3-0.2c0,0,0,0,0.1-0.1    s0.2-0.1,0.3-0.2c0.1-0.1,0.2-0.1,0.3-0.2c0.2-0.1,0.4-0.2,0.7-0.3c0.1,0,0.1-0.1,0.2-0.1s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0    c0.2,0,0.5-0.1,0.7-0.1h18.5v-24h-18.2c-0.1,0-0.2,0-0.3,0c-0.3,0-0.5,0-0.8-0.1c-0.1,0-0.3-0.1-0.4-0.1s-0.2-0.1-0.4-0.1    c-0.1,0-0.2-0.1-0.3-0.2c-0.1-0.1-0.2-0.1-0.3-0.2l0,0c-0.1-0.1-0.2-0.1-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2s-0.1-0.1-0.2-0.2    s-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.2-0.3c0-0.1-0.1-0.2-0.1-0.2s0,0,0-0.1c0-0.1-0.1-0.1-0.1-0.2    c0-0.1-0.1-0.2-0.1-0.2v-0.1v-0.1c-1.3-4.8-3.2-9.5-5.7-13.8l0,0c0-0.1-0.1-0.1-0.1-0.2l0,0c0-0.1-0.1-0.2-0.1-0.3    s-0.1-0.1-0.1-0.2c0-0.1,0-0.1-0.1-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.3,0-0.5,0-0.8    c0-0.2,0.1-0.4,0.1-0.6c0-0.1,0.1-0.2,0.1-0.4l0,0c0-0.1,0.1-0.2,0.2-0.3c0.1-0.1,0.1-0.2,0.2-0.3c0,0,0-0.1,0.1-0.1    c0.1-0.1,0.1-0.2,0.2-0.2l0.1-0.1c0.1-0.1,0.1-0.1,0.2-0.2l0.2-0.2l12.9-12.9l-17-17l-13.5,13c-0.3,0.3-0.6,0.5-1,0.7    c-0.1,0.1-0.2,0.1-0.3,0.1l0,0c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1s-0.1,0-0.2,0h-0.1c0,0,0,0-0.1,0    c-0.1,0-0.1,0-0.2,0s-0.1,0-0.2,0c-0.3,0-0.6,0-0.9-0.1h-0.1c-0.1,0-0.2,0-0.2-0.1c0,0,0,0-0.1,0h-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1    l0,0c-0.1,0-0.1-0.1-0.2-0.1l0,0c-4.3-2.5-9-4.4-13.8-5.7h-0.1h-0.1c-0.1,0-0.2-0.1-0.2-0.1c-0.1,0-0.1-0.1-0.2-0.1c0,0,0,0-0.1,0    c-0.1,0-0.2-0.1-0.2-0.1c-0.2-0.1-0.4-0.3-0.6-0.4c-0.1-0.1-0.1-0.1-0.2-0.2l0,0c-0.1-0.1-0.1-0.1-0.2-0.2c0,0,0,0-0.1-0.1    c-0.1-0.1-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.4c-0.1-0.1-0.1-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.1-0.4c0-0.1-0.1-0.3-0.1-0.4    s-0.1-0.3-0.1-0.4c0-0.2,0-0.4,0-0.7v-18.2h-24v18.5c0,0.2,0,0.5-0.1,0.7c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.1,0,0.1-0.1,0.2    c-0.1,0.2-0.2,0.5-0.3,0.7c-0.1,0.1-0.1,0.2-0.2,0.3s-0.1,0.2-0.2,0.3c0,0,0,0.1-0.1,0.1c-0.1,0.1-0.1,0.2-0.2,0.3    c-0.1,0.1-0.2,0.2-0.3,0.3c-0.2,0.2-0.4,0.3-0.6,0.4c-0.1,0.1-0.3,0.1-0.4,0.2c-0.1,0-0.2,0.1-0.3,0.1l0,0h-0.1    c-4.8,1.3-9.5,3.2-13.8,5.7c0,0-0.1,0-0.1,0.1l-0.1,0.1c-0.1,0.1-0.3,0.1-0.4,0.2l0,0c0,0,0,0-0.1,0c-0.1,0-0.2,0.1-0.4,0.1    c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0-0.4,0H331c-0.2,0-0.4,0-0.6,0c-0.1,0-0.2,0-0.3-0.1c-0.1,0-0.2,0-0.3-0.1    c-0.1,0-0.2-0.1-0.4-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1c-0.4-0.2-0.7-0.4-1-0.7l-2.5-2.5L315.1,289l-17,17l12.9,12.9l0.2,0.2    c0.3,0.3,0.5,0.6,0.7,1c0.1,0.1,0.1,0.2,0.1,0.3l0,0c0,0.1,0.1,0.2,0.1,0.4c0.1,0.2,0.1,0.4,0.1,0.6c0.1,0.5,0.1,1-0.1,1.5    c0,0.1,0,0.1,0,0.2s0,0.1-0.1,0.2c0,0.1-0.1,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c0,0.1-0.1,0.1-0.1,0.2l0,0    c-2.5,4.3-4.4,8.8-5.7,13.6c0,0.1,0,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c-0.1,0.2-0.2,0.4-0.3,0.6c-0.2,0.3-0.4,0.6-0.6,0.8    c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2l0,0c-0.1,0.1-0.2,0.1-0.3,0.2    c-0.1,0.1-0.2,0.1-0.3,0.2c-0.1,0.1-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1c-0.3,0.1-0.5,0.1-0.8,0.1c-0.1,0-0.2,0-0.3,0h-18.2    v24h18.5c0.2,0,0.5,0,0.7,0.1c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0.1c0.2,0.1,0.5,0.2,0.7,0.3    c0.1,0.1,0.2,0.1,0.3,0.2c0.1,0.1,0.2,0.1,0.3,0.2c0,0,0.1,0,0.1,0.1c0.1,0.1,0.2,0.1,0.2,0.2c0.1,0.1,0.2,0.2,0.3,0.3    c0.2,0.2,0.3,0.4,0.4,0.6c0.1,0.1,0.1,0.2,0.1,0.3c0,0.1,0.1,0.1,0.1,0.2v0.1c0,0.1,0.1,0.2,0.1,0.3c0,0.1,0,0.2,0.1,0.2    c0.9,3.4,2.2,6.7,3.7,9.9c0.1,0.1,0.1,0.2,0.2,0.3c0.6,1.1,1.2,2.3,1.8,3.4c0,0,0,0.1,0.1,0.1l0.1,0.1c0.1,0.1,0.1,0.3,0.2,0.4    l0,0c0,0.1,0.1,0.3,0.1,0.4s0.1,0.3,0.1,0.4c0,0.1,0,0.1,0,0.2c0,0,0,0,0,0.1v0.2c0,0.2,0,0.4,0,0.6c0,0.1,0,0.2-0.1,0.3    c0,0.1,0,0.2-0.1,0.3c0,0.1-0.1,0.2-0.1,0.4l0,0c0,0.1-0.1,0.2-0.1,0.3c-0.2,0.4-0.4,0.7-0.7,1l-2,2l-11.1,11.1l12.4,12.4l4.6,4.6    l12.9-12.9l0.2-0.2c0.3-0.3,0.6-0.5,1-0.7c0.1-0.1,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.4-0.1c0.1,0,0.2-0.1,0.3-0.1    c0.1,0,0.2,0,0.3-0.1c0.2,0,0.4,0,0.6,0c0.2,0,0.3,0,0.4,0l0,0c0.2,0,0.3,0,0.4,0.1c0.1,0,0.2,0.1,0.4,0.1c0,0,0,0,0.1,0l0,0    c0.1,0.1,0.3,0.1,0.4,0.2c0,0,0.1,0,0.1,0.1c0,0,0.1,0,0.1,0.1c4.3,2.5,8.8,4.4,13.6,5.7c0.1,0,0.2,0,0.2,0.1c0.1,0,0.2,0,0.3,0.1    h0.1c0.1,0,0.1,0,0.2,0.1c0.1,0,0.2,0.1,0.3,0.1c0.2,0.1,0.4,0.3,0.6,0.4c0.1,0.1,0.2,0.2,0.3,0.3c0.1,0.1,0.1,0.1,0.2,0.2    c0,0,0,0,0.1,0.1c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.2,0.2,0.4,0.3,0.7c0,0.1,0.1,0.1,0.1,0.2    c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.2,0.1,0.5,0.1,0.7v18.5h24v-18.2c0-0.2,0-0.4,0-0.7c0-0.1,0-0.3,0.1-0.4    c0-0.1,0.1-0.3,0.1-0.4s0.1-0.2,0.1-0.4c0-0.1,0.1-0.2,0.2-0.3s0.1-0.2,0.2-0.3c0,0,0,0,0-0.1c0.1-0.1,0.1-0.1,0.2-0.2    c0,0,0-0.1,0.1-0.1c0-0.1,0.1-0.1,0.2-0.2c0-0.1,0.1-0.1,0.1-0.1c0.2-0.2,0.5-0.4,0.8-0.6c0.1,0,0.2-0.1,0.2-0.1s0,0,0.1,0    c0.1,0,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.3-0.1c0.1,0,0.1,0,0.2-0.1c4.8-1.3,9.3-3.2,13.6-5.7l0,0c0.1,0,0.1-0.1,0.2-0.1l0,0    c0.1,0,0.2-0.1,0.3-0.1c0,0,0,0,0.1,0h0.1c0.1,0,0.1,0,0.2-0.1c0.1,0,0.1,0,0.2,0c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0s0.1,0,0.2,0    c0.3,0,0.5,0,0.8,0c0.2,0,0.4,0.1,0.6,0.1c0.1,0,0.2,0.1,0.4,0.1l0,0c0.1,0,0.2,0.1,0.3,0.1c0.4,0.2,0.7,0.4,1,0.7l0.2,0.2    l12.9,12.9l17-17l-12.9-12.9l-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2l-0.1-0.1c-0.1-0.1-0.1-0.2-0.2-0.2c0,0,0-0.1-0.1-0.1    c-0.1-0.1-0.1-0.2-0.2-0.3s-0.1-0.2-0.2-0.3l0,0c0-0.1-0.1-0.2-0.1-0.4c-0.1-0.2-0.1-0.4-0.1-0.6c0-0.3-0.1-0.5,0-0.8    c0-0.1,0-0.2,0-0.2C411.1,382.7,411.1,382.6,411.1,382.6z M361.7,391.3c-21.4,0-38.8-17.4-38.8-38.8s17.4-38.8,38.8-38.8    c21.4,0,38.8,17.4,38.8,38.8S383.1,391.3,361.7,391.3z" />
+                                                                </g>
+                                                            </g>
+                                                            <g id="Layer_1_1_"></g>
+                                                        </svg>
+                                                    </span>
+                                                </td>
+                                                <td class="w-50px">
+                                                    <a class="text-muted fw-bold text-hover-primary d-block mb-1 fs-6">{{
+                                                        item.inq_qty ?? '-' }}</a>
+                                                    <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                        [ngbTooltip]="item.uom | stripHtml" placement="left">{{item.uom
+                                                        ?? 'N/A'}}</span>
+
+                                                </td>
+                                                <td class="w-50px">
+                                                    <a class="text-muted fw-bold text-hover-primary d-block mb-1 fs-6">{{
+                                                        rate.quotation_qty ?? '-' }}</a>
+                                                    <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                        [ngbTooltip]="rate.quotation_uom | stripHtml"
+                                                        placement="left">{{rate.quotation_uom ?? 'N/A'}}</span>
+
+                                                </td>
+                                                <td class="w-100px text-end">{{currencyconvertor(rate.unit_price,rate) |
+                                                    number : '1.2-2' ??
+                                                    'N/A'}}</td>
+                                                <td class="w-50px text-end" *ngIf="filterData?.discount">
+                                                    {{ currencyconvertor(netDiscount(rate),rate)}}</td>
+                                                <td class="w-100px text-end" *ngIf="filterData?.tax">
+                                                    <span class="badge badge-light-danger cursor-pointer fs-base"
+                                                        [ngbTooltip]="showProductTaxClasses(rate.products_tax_class)">
+                                                        {{
+                                                        currencyconvertor(totalTax(rate.products_tax_class,1
+                                                        ,
+                                                        rate?.unit_price ?? 0,rate ),rate) | number : '1.2-2'}}
+                                                    </span>
+                                                </td>
+                                                <td class="w-50px text-end">{{currencyconvertor(netUnitPrice(rate),rate)
+                                                    | number : '1.2-2' ?? 'N/A'}}</td>
+                                                <td class="text-end" [ngClass]="{
+                                                        'text-success': isLowest(rate,item.quotations),
+                                                        'text-danger': isHighest(rate,item.quotations)
+                                                      }">{{getConvertedCurrency(rate.currency,rate.currency_name)}} {{
+                                                    getConvertedTotal(rate)| number : '1.2-2'}} </td>
+                                                <td class="w-50px">
+                                                    <a class="fa-solid fa-file-shield fs-7 btn-active-color-primary py-5 btn-sm px-4 me-2 cursor-pointer"
+                                                        (click)="openTermsModal(rate)"></a>
+                                                </td>
+                                                <td class="pe-0">
+                                                    {{ rate.delivery_due_date ? (rate.delivery_due_date | date:'MMM d,y') : 'N/A' }}
+                                                </td>
+                                            </tr>
+                                            <ng-container *ngIf="item.id === checkQTN(item.id)"></ng-container>
+                                        </ng-container>
+                                    </ng-container>
+                                </ng-container>
+                            </ng-container>
+                        </ng-container>
+                    </tbody>
+                    <tbody class="fw-bold text-gray-600" *ngIf="!(item.id === qtnCheck[item.id])">
+                        <tr class="odd">
+                            <td valign="top" colspan="15" class="text-center">No matching records found
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <!--end::Table-->
+            </div>
+            <!--end::Table container-->
+        </div>
+    </div>
+    <!--end::Tab Content-->
+</div>
+<div class="card-footer d-flex justify-content-end py-6 px-9" *ngIf="quotationAnalyser?.length > 0 && userAccess.is_create">
+    <button type="submit" class="btn btn-primary" id="kt_account_profile_details_submit" (click)="submit()">Draft
+        PO</button>
+</div>
+
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <div class="table-responsive">
+        <!--begin::Table-->
+        <table class="table table-row-bordered table-row-gray-100 align-middle gs-0 gy-3">
+            <!--begin::Table head-->
+            <thead>
+                <tr class="fw-bold text-muted">
+                    <th class="min-w-150px">PRODUCT NAME</th>
+                    <th class="min-w-140px">SUPPLIER NAME</th>
+                    <th class="w-110px text-start">QTN QTY</th>
+                    <th class="w-110px text-end" *ngIf="filterData?.discount">DISC.</th>
+                    <th class="w-110px text-end" *ngIf="filterData?.tax">TAX</th>
+                    <th class="w-110px text-end">U/PRICE</th>
+                    <th class="w-110px text-end">TOTAL</th>
+                    <th class="w-110px text-end">OTHER EXPENSES</th>
+                    <th class="w-125px text-end">FINAL TOTAL</th>
+                </tr>
+            </thead>
+            <!--end::Table head-->
+            <!--begin::Table body-->
+            <tbody>
+                <!-- Angular loop to generate table rows -->
+                <tr *ngFor="let product of findBestSuppliers()">
+                    <td>
+                        <a class="text-dark fw-bold text-hover-primary fs-6">{{ product.productName }}</a>
+                    </td>
+                    <td>
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.supplierName }}</a>
+                    </td>
+                    <td class="text-start">
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.quotationQty }}</a>
+                    </td>
+                    <td class="text-end" *ngIf="filterData?.discount">
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.discount | number :'1.2-2' }}</a>
+                    </td>
+                    <td class="text-end" *ngIf="filterData?.tax">
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.tax | number :
+                            '1.2-2' }}</a>
+                    </td>
+                    <td class="text-end">
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.unitPrice | number
+                            : '1.2-2' }}</a>
+                    </td>
+                    <td class="text-end">
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.totalprice | number
+                            : '1.2-2' }}</a>
+                    </td>
+                    <td class="text-end">
+                        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ product.other_expenses |
+                            number
+                            : '1.2-2' }}</a>
+                    </td>
+                    <td class="text-end">
+                        <span class="badge badge-light-danger mb-1">{{product.total | number : '1.2-2'}}</span>
+                        <span class="fs-8 ps-1">{{(product.currency) }}</span>
+                    </td>
+                </tr>
+                <!-- End Angular loop -->
+            </tbody>
+            <!--end::Table body-->
+        </table>
+        <!--end::Table-->
+    </div>
+
+
+</app-modal>
+<app-modal #QAmodal [modalConfig]="QAmodalConfig">
+    <div class="table-responsive">
+        <!--begin::Table-->
+        <table class="table table-row-bordered table-row-gray-100 align-middle gs-0 gy-3">
+            <!--begin::Table head-->
+            <thead>
+                <tr class="fw-bold text-muted">
+                    <th class="min-w-140px">SUPPLIER NAME</th>
+                    <th class="min-w-120px text-end">TOTAL AMOUNT</th>
+                    <th class="min-w-120px text-end">DISCOUNT</th>
+                    <th class="min-w-120px text-end">ADD CHARGES</th>
+                    <th class="min-w-120px text-end">NET TOTAL AMOUNT</th>
+                </tr>
+            </thead>
+            <!--end::Table head-->
+            <!--begin::Table body-->
+            <tbody>
+                <!-- Angular loop to generate table rows -->
+                <tr *ngFor="let product of quotationAnalyser">
+                    <td>
+                        <a class="text-dark text-hover-primary fs-5">{{ product?.supplier_name }}</a>
+                    </td>
+                    <td class="text-end">
+                        <a class="text-dark text-hover-primary fs-5">{{
+                            currencyconvertor(product?.quotation_amount,product) |
+                            number : '1.2-2' }}</a>
+                    </td>
+                    <td class="text-end">
+                        <span class="badge badge-light-success">{{ currencyconvertor(product?.discount_amount,product) |
+                            number : '1.2-2' }}</span>
+                    </td>
+                    <td class="text-end">
+                        <span class="badge badge-light-danger mb-1">{{
+                            currencyconvertor(product?.addititonal_charges,product) |
+                            number : '1.2-2' }}</span>
+                        <span class="fs-8 ps-1">({{product.addititonal_charges_percentage}} %)</span>
+                    </td>
+                    <td class="text-dark text-end fw-bold text-hover-primary fs-5">
+                        <a>{{product?.total_amount | number : '1.2-2'}}</a>
+                        <a class="ps-1"> {{getConvertedCurrency(product?.currency,product?.currency_name)}}</a>
+                    </td>
+                </tr>
+                <!-- End Angular loop -->
+            </tbody>
+            <!--end::Table body-->
+        </table>
+        <!--end::Table-->
+    </div>
+
+
+</app-modal>
+<app-modal #specModal [modalConfig]="specModalConfig">
+    <form>
+        <div class="table-responsive custom-table-responsive">
+            <table class="table align-middle table-row-dashed fs-6 mt-0 dataTable no-footer"
+                id="kt_ecommerce_category_table">
+                <thead>
+                    <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+                        <th class="text-center w-50px text-gray-800 fw-bold fs-7">SPEC.</th>
+                        <th class="text-center w-50px text-gray-800 fw-bold fs-7">VALUE</th>
+                        <th class="text-center w-50px text-gray-800 fw-bold fs-7">AGREED</th>
+                        <th class="text-center w-50px text-gray-800 fw-bold fs-7">COMMENT</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-500 fw-semibold">
+                    <ng-container *ngFor="let spec of product_specification_data">
+                        <tr>
+                            <td class="min-w-50px text-center">{{ spec.product_specification_name ?? '-' }}</td>
+                            <td class="min-w-50px text-center">{{ spec.product_specification_value ?? '-' }}</td>
+                            <td class="min-w-20px text-center">
+                                <div class="badge"
+                                    [ngClass]="{'badge-light-success': spec.is_matched, 'badge-light-danger': !spec.is_matched}">
+                                    {{ spec.is_matched ? 'Yes' : 'No' }}
+                                </div>
+                            </td>
+                            <td class="min-w-50px text-center">{{ spec.comment ?? 'N/A' }}</td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+                <tbody class="fw-bold text-gray-600" *ngIf="product_specification_data?.length === 0">
+                    <tr class="odd">
+                        <td valign="top" colspan="4" class="dataTables_empty text-center">No matching records found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </form>
+</app-modal>
+<app-modal #currencyModal [modalConfig]="currencyModalConfig">
+    <div class="table-responsive">
+        <!--begin::Table-->
+        <form [formGroup]="currencyForm">
+            <table class="table table-row-bordered table-row-gray-100 align-middle gs-0 gy-3">
+                <!--begin::Table head-->
+                <thead>
+                    <tr class="fw-bold text-muted">
+                        <th class="min-w-120px">BASE CURRENCY</th>
+                        <th class="min-w-140px">UNIT</th>
+                        <th class="min-w-50px"></th>
+                        <th class="min-w-140px">CONVERSION RATE</th>
+                        <th class="min-w-150px">FOREIGN CURRENCY</th>
+                    </tr>
+                </thead>
+                <!--end::Table head-->
+                <!--begin::Table body-->
+                <tbody>
+                    <!-- Angular loop to generate table rows -->
+
+                    <ng-container formArrayName="currencies">
+                        <tr *ngFor="let currency of currencies?.controls; let i = index" [formGroupName]="i">
+
+                            <td>
+                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{
+                                    currency.value.to_currency_name
+                                    }}</a>
+                            </td>
+                            <td>
+                                <input type="number" class="form-control form-control-solid" disabled value="1" />
+                            </td>
+                            <td>
+                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6"> = </a>
+                            </td>
+                            <td>
+                                <input type="number" class="form-control form-control-solid" formControlName="rate" />
+                            </td>
+                            <td class="text-end">
+                                <a class="text-dark fw-bold text-hover-primary fs-6">
+                                    {{currency.value.from_currency_name
+                                    }}</a>
+                            </td>
+
+                        </tr>
+                    </ng-container>
+                    <!-- End Angular loop -->
+                </tbody>
+                <!--end::Table body-->
+            </table>
+        </form>
+        <!--end::Table-->
+    </div>
+
+
+</app-modal>
+
+
+<app-modal #filtermodel [modalConfig]="filterModalConfig">
+    <form class="form w-100" [formGroup]="filterForm" novalidate="novalidate">
+        <div class="fv-row mb-10">
+            <div class="row">
+                <div class="card-flush col-4 h-lg-50">
+                    <div class="card-header pt-5">
+                        <h3 class="card-title text-gray-800 fw-bold">External Filter</h3>
+                    </div>
+                    <div class="card-body pt-5">
+                        <div *ngFor="let list of Filter">
+                            <div class="d-flex flex-stack">
+                                <a class="text-dark fw-semibold fs-6 me-2"
+                                    [ngClass]="{'text-primary': list === selectedFilter, 'text-dark': list !== selectedFilter}">{{list.name}}</a>
+                                <button type="button"
+                                    class="btn btn-icon btn-sm h-auto btn-color-gray-400 btn-active-color-primary justify-content-end"
+                                    (click)="updateFilter(list)">
+                                    <span class="svg-icon svg-icon-2">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path opacity="0.3"
+                                                d="M4.7 17.3V7.7C4.7 6.59543 5.59543 5.7 6.7 5.7H9.8C10.2694 5.7 10.65 5.31944 10.65 4.85C10.65 4.38056 10.2694 4 9.8 4H5C3.89543 4 3 4.89543 3 6V19C3 20.1046 3.89543 21 5 21H18C19.1046 21 20 20.1046 20 19V14.2C20 13.7306 19.6194 13.35 19.15 13.35C18.6806 13.35 18.3 13.7306 18.3 14.2V17.3C18.3 18.4046 17.4046 19.3 16.3 19.3H6.7C5.59543 19.3 4.7 18.4046 4.7 17.3Z"
+                                                fill="currentColor" />
+                                            <rect x="21.9497" y="3.46448" width="13" height="2" rx="1"
+                                                transform="rotate(135 21.9497 3.46448)" fill="currentColor" />
+                                            <path
+                                                d="M19.8284 4.97161L19.8284 9.93937C19.8284 10.5252 20.3033 11 20.8891 11C21.4749 11 21.9497 10.5252 21.9497 9.93937L21.9497 3.05029C21.9497 2.498 21.502 2.05028 20.9497 2.05028L14.0607 2.05027C13.4749 2.05027 13 2.52514 13 3.11094C13 3.69673 13.4749 4.17161 14.0607 4.17161L19.0284 4.17161C19.4702 4.17161 19.8284 4.52978 19.8284 4.97161Z"
+                                                fill="currentColor" />
+                                        </svg>
+                                    </span>
+                                </button>
+                            </div>
+                            <div class="separator separator-dashed my-3"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-flush col-7 h-lg-50">
+                    <div class="card-header pt-5">
+                        <h3 class="card-title text-gray-800 fw-bold"> Filter By {{ selectedFilter?.name }}
+                        </h3>
+                    </div>
+                    <div class="card-body pt-5">
+                        <div class="d-flex flex-stack" *ngIf="selectedFilter?.id === 1">
+                            <div>
+                                <div class="checkbox-wrapper-4">
+                                    <input class="inp-cbx" id="discount" type="checkbox" formControlName="discount" />
+                                    <label class="cbx" for="discount"><span>
+                                            <svg width="12px" height="10px">
+                                                <use xlink:href="#check-4"></use>
+                                            </svg></span><span style="font-size: medium;">Less Discount</span></label>
+                                    <svg class="inline-svg">
+                                        <symbol id="check-4" viewbox="0 0 12 10">
+                                            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                                        </symbol>
+                                    </svg>
+                                </div>
+                                <div class="checkbox-wrapper-4">
+                                    <input class="inp-cbx" id="tax" type="checkbox" formControlName="tax" />
+                                    <label class="cbx" for="tax"><span>
+                                            <svg width="12px" height="10px">
+                                                <use xlink:href="#check-4"></use>
+                                            </svg></span><span style="font-size: medium;">Add Tax</span></label>
+                                    <svg class="inline-svg">
+                                        <symbol id="check-4" viewbox="0 0 12 10">
+                                            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                                        </symbol>
+                                    </svg>
+                                </div>
+
+                                <!-- <div class="checkbox-wrapper-4">
+                                    <input class="inp-cbx" id="additional_charge" type="checkbox"
+                                        formControlName="additional_charge" />
+                                    <label class="cbx" for="additional_charge"><span>
+                                            <svg width="12px" height="10px">
+                                                <use xlink:href="#check-4"></use>
+                                            </svg></span><span style="font-size: medium;">ADD Other
+                                            Charges</span></label>
+                                    <svg class="inline-svg">
+                                        <symbol id="check-4" viewbox="0 0 12 10">
+                                            <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                                        </symbol>
+                                    </svg>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+</app-modal>
+
+<app-modal #modalTerms [modalConfig]="modalconfig">
+    <div class="justify-content-start">
+        <label class="fw-bold fs-6">Terms</label>
+        <div class="d-flex flex-stack mb-3">
+            <a class="text-gray-600 text-hover-primary mb-1" *ngIf="currenctPoItem?.terms" [innerHTML]="currenctPoItem?.terms"></a>
+            <a class="text-gray-600 text-hover-primary mb-1" *ngIf="!currenctPoItem?.terms">No matching records found</a>
+        </div>
+    </div>
+    <div class="separator separator-dashed my-2"></div>
+    <div class="justify-content-start">
+        <label class="fw-bold fs-6">Remark</label>
+        <div class="d-flex flex-stack mb-3">
+            <a class="text-gray-600 text-hover-primary mb-1" *ngIf="currenctPoItem?.remark" [innerHTML]="currenctPoItem?.remark"></a>
+            <a class="text-gray-600 text-hover-primary mb-1" *ngIf="!currenctPoItem?.remark">No matching records found</a>
+        </div>
+    </div>
+</app-modal>

@@ -1,0 +1,545 @@
+<div id="kt_app_content_container">
+    <form [formGroup]="addQuotationForm">
+
+
+        <div class="card mb-5">
+            <div class="card-body pb-0">
+                <div class="d-flex flex-column gap-7 mb-3 gap-md-10">
+                    <div class="row fw-bold">
+                        <!-- Left Column (Quotation Details) -->
+                        <div class="d-flex flex-root col-lg-7 col-md-12 flex-wrap mb-3 mb-md-0">
+                            <div class="flex-column d-flex me-3 mb-3 mb-md-0 w-100 w-md-auto">
+                                <span class="text-muted required">Quotation date</span>
+                                <input type="date" class="form-control w-100 w-md-150px" formControlName="quotation_date"
+                                    max="9999-12-31"
+                                    [ngClass]="{'invalid': addQuotationForm.controls['quotation_date'].invalid && 
+                                    (addQuotationForm.controls['quotation_date'].dirty || addQuotationForm.controls['quotation_date'].touched)}" />
+                            </div>
+                            <div class="flex-column d-flex me-3 mb-3 mb-md-0 w-100 w-md-auto">
+                                <span class="text-muted required">Quotation No.</span>
+                                <input [readOnly]="quotationedit" type="text" class="form-control w-100 w-md-150px" placeholder="Quotation No."
+                                    name="quotation_number" formControlName="quotation_number" maxlength="25"
+                                    [ngClass]="{'invalid': addQuotationForm.controls['quotation_number'].invalid && 
+                                    (addQuotationForm.controls['quotation_number'].dirty || addQuotationForm.controls['quotation_number'].touched)}" />
+                            </div>
+                            <div class="flex-column d-flex me-3 mb-3 mb-md-0 w-100 w-md-auto">
+                                <span class="text-muted">Quotation Validity</span>
+                                <input type="date" class="form-control w-100 w-md-150px" [(ngModel)]="validity_upto"
+                                    (ngModelChange)="onValidityUptoChange($event)" [ngModelOptions]="{standalone: true}"
+                                    max="9999-12-31" />
+                            </div>
+                        </div>
+                        <!-- Inquiry No Column -->
+                        <div class="d-flex col-lg-2 col-md-6 flex-column text-lg-start text-md-start mb-3 mb-md-0">
+                            <span class="text-muted">Inquiry No</span>
+                            <span class="fs-6">{{inquiryData?.inq_number}}</span>
+                        </div>
+                        <!-- Customer Info Column -->
+                        <div class="d-flex flex-column col-lg-3 col-md-6">
+                            <span class="text-muted">Customer Info</span>
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="d-flex align-items-center fs-6"><i class="bi bi-person-fill fs-4 me-2"></i>{{inquiryData?.customer_name}}</span>
+                                <span class="d-flex align-items-center mx-3 d-none d-md-inline">|</span>
+                                <span class="d-flex align-items-center fs-6"><i class="bi bi-telephone-fill fs-4 me-2"></i>{{inquiryData?.customer_phone_number}}</span>
+                            </div>
+                            <div class="d-flex fs-6" *ngIf="inquiryData?.customer_address?.address">
+                                <i class="bi bi-geo-alt-fill pt-1 fs-4 me-2"></i>
+                                <span class="fs-6">
+                                    {{inquiryData?.customer_address?.address?.address_line_1}},
+                                    {{inquiryData?.customer_address?.address?.address_line_2}}
+                                    <br>{{inquiryData?.customer_address?.address?.state}},
+                                    {{inquiryData?.customer_address?.address?.city}}-{{inquiryData?.customer_address?.address?.postal_code}}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="card" formArrayName="quotation_items">
+            <ng-container *ngFor="let item of documentClassArray!.controls ;let i = index">
+                <!--begin::Card header-->
+                <ng-container [formGroupName]="i">
+
+                    <div class="card-header card-header-stretch border-bottom border-gray-200">
+                        <!--begin::Title-->
+                        <div class="card-title">
+                            <i class="bi me-3 cursor-pointer"
+                                [ngClass]="isDescending && isDescendingId === i ? 'bi-chevron-down' : 'bi-chevron-right'"
+                                (click)="toggleSorting(i)"></i>
+                            <!--end::Svg Icon-->
+                            <div class="d-flex flex-column">
+                                <div class="d-flex align-items-center">
+                                    <a
+                                        class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{documentClassArray!.controls[i].get('product_name')?.value}}</a>
+                                    <!-- <span class="mx-3">|</span> -->
+                                    <!-- <i  [ngbTooltip]="getSpecification(item.product_specification_data)"  class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 me-3 cursor-pointer" ></i> -->
+                                </div>
+                                <div class="text-muted fw-bold">
+                                    <span class="text-muted fw-semibold text-muted d-block fs-6"
+                                        [ngbTooltip]="documentClassArray!.controls[i].get('product_description')?.value | stripHtml"
+                                        placement="top"
+                                        [innerHTML]="(documentClassArray!.controls[i].get('product_description')?.value?.length ?? 0) > 50 ? (documentClassArray!.controls[i].get('product_description')?.value?.substring(0, 50) + '...') : (documentClassArray!.controls[i].get('product_description')?.value ?? '-')"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!--end::Title-->
+                        <!--begin::Toolbar-->
+
+                    </div>
+                    <!--end::Card header-->
+                    <!--begin::Tab Content-->
+                    <div class="tab-content" [ngClass]="isDescending && isDescendingId === i ? '':'d-none'">
+                        <!--begin::Tab panel-->
+                        <div id="kt_billing_months" class="card-body p-0 tab-pane fade show active" role="tabpanel"
+                            aria-labelledby="kt_billing_months">
+                            <!--begin::Table container-->
+                            <div class="table-responsive h-350px">
+                                <!--begin::Table-->
+                                <table class="table table-row-bordered align-middle gy-4 gs-9">
+                                    <thead>
+                                        <tr
+                                            class="border-bottom border-gray-200 fs-6 text-gray-600 fw-bold bg-light bg-opacity-75">
+                                            <th class="w-30px ps-2 pe-0"></th>
+
+                                            <th class="required text-start min-w-150px">SKU/PART NO.</th>
+                                            <th class="text-start min-w-250px pe-0">PRODUCT NAME</th>
+                                            <th class="text-center w-10px px-0"> SPEC</th>
+                                            <th class="text-end w-50px pe-0">INQ QTY</th>
+                                            <th class="required text-start w-80px pe-0">QTN QTY</th>
+                                            <th class="required text-end w-80px pe-0">U/PRICE ({{ this.currency_name
+                                                }})</th>
+                                            <td class="w-50px text-end pe-0">DISC.</td>
+                                            <th class="text-end w-50px pe-0">TAX</th>
+                                            <td class="w-50px text-end pe-0">NET U/PRICE</td>
+                                            <th class="text-end w-80px pe-2">AMOUNT ({{ this.currency_name }})</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="fw-semibold text-gray-600" id="td-none">
+                                        <!--begin::Table row-->
+
+                                        <tr>
+                                            <td class="text-center w-30px pe-0 ps-2">
+                                                <div class="form-check form-check-sm form-check-custom w-30px pe-0">
+                                                    <div class="border border-dark rounded">
+                                                        <input class="form-check-input widget-13-check"
+                                                            *ngIf="!documentClassArray!.controls[i].get('is_disable')?.value"
+                                                            [checked]="isSelected(i)" (change)="toggleSelection(i)"
+                                                            type="checkbox" value="1" />
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="w-150px ps-0 pe-0">
+                                                <select2 id="mySelect2" [overlay]="overlay" formControlName="sku"
+                                                    class="form-control w-200px form-control-solid" [data]="newSku" customSearchEnabled (search)="search('search',$event )"
+                                                    (update)="logPartNo($event, i)"
+                                                    [ngClass]="{'invalid': (documentClassArray?.controls?.[i]?.get('sku')?.invalid && documentClassArray?.controls?.[i]?.touched) || 
+                                                                   (isSelected(i) && !documentClassArray?.controls?.[i]?.get('sku')?.value)}">
+                                                </select2>
+                                            </td>
+                                            <td class="text-start pe-0 min-w-250px">
+                                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{
+                                                    (skuProduct[i]?.product_name?.length ?? 0) > 50 ?
+                                                    (skuProduct[i]?.product_name?.substring(0, 50) + '...') :
+                                                    (skuProduct[i]?.product_name ?? 'N/A') }}</a>
+                                                <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                    [ngbTooltip]="getDescription(i) | stripHtml"
+                                                    [innerHTML]=" (skuProduct[i]?.product_description?.length ?? 0) > 50 ? (skuProduct[i]?.product_description?.substring(0, 50) + '...') : (skuProduct[i]?.product_description ?? 'N/A')"></span>
+                                            </td>
+                                            <td class="text-center px-0 w-10px">
+                                                <span (click)="openQuotationModal(item,i)" class="svg-icon svg-icon-2 cursor-pointer">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                                        version="1.1" id="Layer_1" x="0px" y="0px" viewBox="0 0 550 550"
+                                                        style="enable-background:new 0 0 550 550;" xml:space="preserve">
+                                                        <path style="fill:#111111;" d="M419,35H131c-52.8,0-96,43.2-96,96v288c0,52.8,43.2,96,96,96h288c52.8,0,96-43.2,96-96V131  C515,78.2,471.8,35,419,35z" />
+                                                        <g id="_x37_617_-_Work">
+                                                            <g>
+                                                                <path style="fill:#FFFFFF;" d="M172.6,167.6h89.8c3.7,0,6.6-3,6.6-6.6v-5.7c0-0.1,0-0.2,0-0.3s0-0.2,0-0.3V133v-0.1v-0.1v-6.5    c0-3.7-3-6.6-6.6-6.6h-89.8c-3.7,0-6.6,3-6.6,6.6v28.4c0,0.1,0,0.2,0,0.3s0,0.2,0,0.3v5.7C165.9,164.6,168.9,167.6,172.6,167.6z" />
+                                                                <path style="fill:#FFFFFF;" d="M310.4,155v127.6l2-2c1.5-1.5,4-1.5,5.6,0l6.6,6.6V136.9H277V151h29.5    C308.6,151,310.4,152.8,310.4,155z" />
+                                                                <path style="fill:#FFFFFF;" d="M288.6,399.1c0-1,0.4-2.1,1.2-2.8l0.2-0.2H128.5c-2.2,0-3.9-1.8-3.9-3.9V155c0-2.2,1.8-3.9,3.9-3.9    H158v-14.2h-47.6v273.4h187.8l-8.4-8.4C289.1,401.1,288.6,400.1,288.6,399.1z" />
+                                                                <path style="fill:#FFFFFF;" d="M158,158.9h-25.5v229.3h165.4l4.6-4.6v-3.3c-1.2-2.6-2.3-5.2-3.1-7.9H280c-2.2,0-3.9-1.8-3.9-3.9    v-5.1h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.2h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.8    c0-2.2,1.8-3.9,3.9-3.9h19.4c1.1-3.5,2.5-6.9,4.2-10.1L289.7,309c-1.5-1.5-1.5-4,0-5.6l12.7-12.7V158.9h-25.5v2    c0,8-6.5,14.5-14.5,14.5h-89.8c-8,0-14.5-6.5-14.5-14.5v-2H158z M189.2,212.1h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,213.8,187,212.1,189.2,212.1z M189.2,225.2h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,226.9,187,225.2,189.2,225.2z M189.2,255.5h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9S187,255.5,189.2,255.5z M189.2,268.6h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-100    c-2.2,0-3.9-1.8-3.9-3.9S187,268.6,189.2,268.6z M189.2,298.9H271c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-81.8    c-2.2,0-3.9-1.8-3.9-3.9C185.3,300.7,187,298.9,189.2,298.9z M189.2,312h88.4c2.2,0,3.9,1.8,3.9,3.9s-1.8,3.9-3.9,3.9h-88.4    c-2.2,0-3.9-1.8-3.9-3.9S187,312,189.2,312z M171.3,362.5H152v-19.3h19.3V362.5z M171.3,319.1H152v-19.3h19.3V319.1z M171.3,275.6    H152v-19.3h19.3V275.6z M171.3,212.9v19.3H152v-19.3H171.3z" />
+                                                                <path style="fill:#FFFFFF;" d="M411.1,382.6c0-0.1,0-0.2,0-0.2c0-0.1,0-0.1,0-0.2c0-0.1,0-0.1,0.1-0.2v-0.1c0,0,0,0,0-0.1    c0-0.1,0.1-0.2,0.1-0.3c0,0,0-0.1,0.1-0.1c0,0,0-0.1,0.1-0.1c2.5-4.3,4.4-9,5.7-13.8c0-0.1,0-0.1,0-0.1l0,0c0-0.1,0.1-0.2,0.1-0.3    c0.1-0.1,0.1-0.3,0.2-0.4c0.1-0.2,0.3-0.4,0.4-0.6c0.1-0.1,0.2-0.2,0.3-0.3c0.1-0.1,0.2-0.2,0.3-0.2c0,0,0,0,0.1-0.1    s0.2-0.1,0.3-0.2c0.1-0.1,0.2-0.1,0.3-0.2c0.2-0.1,0.4-0.2,0.7-0.3c0.1,0,0.1-0.1,0.2-0.1s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0    c0.2,0,0.5-0.1,0.7-0.1h18.5v-24h-18.2c-0.1,0-0.2,0-0.3,0c-0.3,0-0.5,0-0.8-0.1c-0.1,0-0.3-0.1-0.4-0.1s-0.2-0.1-0.4-0.1    c-0.1,0-0.2-0.1-0.3-0.2c-0.1-0.1-0.2-0.1-0.3-0.2l0,0c-0.1-0.1-0.2-0.1-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2s-0.1-0.1-0.2-0.2    s-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.2-0.3c0-0.1-0.1-0.2-0.1-0.2s0,0,0-0.1c0-0.1-0.1-0.1-0.1-0.2    c0-0.1-0.1-0.2-0.1-0.2v-0.1v-0.1c-1.3-4.8-3.2-9.5-5.7-13.8l0,0c0-0.1-0.1-0.1-0.1-0.2l0,0c0-0.1-0.1-0.2-0.1-0.3    s-0.1-0.1-0.1-0.2c0-0.1,0-0.1-0.1-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.3,0-0.5,0-0.8    c0-0.2,0.1-0.4,0.1-0.6c0-0.1,0.1-0.2,0.1-0.4l0,0c0-0.1,0.1-0.2,0.2-0.3c0.1-0.1,0.1-0.2,0.2-0.3c0,0,0-0.1,0.1-0.1    c0.1-0.1,0.1-0.2,0.2-0.2l0.1-0.1c0.1-0.1,0.1-0.1,0.2-0.2l0.2-0.2l12.9-12.9l-17-17l-13.5,13c-0.3,0.3-0.6,0.5-1,0.7    c-0.1,0.1-0.2,0.1-0.3,0.1l0,0c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1s-0.1,0-0.2,0h-0.1c0,0,0,0-0.1,0    c-0.1,0-0.1,0-0.2,0s-0.1,0-0.2,0c-0.3,0-0.6,0-0.9-0.1h-0.1c-0.1,0-0.2,0-0.2-0.1c0,0,0,0-0.1,0h-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1    l0,0c-0.1,0-0.1-0.1-0.2-0.1l0,0c-4.3-2.5-9-4.4-13.8-5.7h-0.1h-0.1c-0.1,0-0.2-0.1-0.2-0.1c-0.1,0-0.1-0.1-0.2-0.1c0,0,0,0-0.1,0    c-0.1,0-0.2-0.1-0.2-0.1c-0.2-0.1-0.4-0.3-0.6-0.4c-0.1-0.1-0.1-0.1-0.2-0.2l0,0c-0.1-0.1-0.1-0.1-0.2-0.2c0,0,0,0-0.1-0.1    c-0.1-0.1-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.4c-0.1-0.1-0.1-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.1-0.4c0-0.1-0.1-0.3-0.1-0.4    s-0.1-0.3-0.1-0.4c0-0.2,0-0.4,0-0.7v-18.2h-24v18.5c0,0.2,0,0.5-0.1,0.7c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.1,0,0.1-0.1,0.2    c-0.1,0.2-0.2,0.5-0.3,0.7c-0.1,0.1-0.1,0.2-0.2,0.3s-0.1,0.2-0.2,0.3c0,0,0,0.1-0.1,0.1c-0.1,0.1-0.1,0.2-0.2,0.3    c-0.1,0.1-0.2,0.2-0.3,0.3c-0.2,0.2-0.4,0.3-0.6,0.4c-0.1,0.1-0.3,0.1-0.4,0.2c-0.1,0-0.2,0.1-0.3,0.1l0,0h-0.1    c-4.8,1.3-9.5,3.2-13.8,5.7c0,0-0.1,0-0.1,0.1l-0.1,0.1c-0.1,0.1-0.3,0.1-0.4,0.2l0,0c0,0,0,0-0.1,0c-0.1,0-0.2,0.1-0.4,0.1    c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0-0.4,0H331c-0.2,0-0.4,0-0.6,0c-0.1,0-0.2,0-0.3-0.1c-0.1,0-0.2,0-0.3-0.1    c-0.1,0-0.2-0.1-0.4-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1c-0.4-0.2-0.7-0.4-1-0.7l-2.5-2.5L315.1,289l-17,17l12.9,12.9l0.2,0.2    c0.3,0.3,0.5,0.6,0.7,1c0.1,0.1,0.1,0.2,0.1,0.3l0,0c0,0.1,0.1,0.2,0.1,0.4c0.1,0.2,0.1,0.4,0.1,0.6c0.1,0.5,0.1,1-0.1,1.5    c0,0.1,0,0.1,0,0.2s0,0.1-0.1,0.2c0,0.1-0.1,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c0,0.1-0.1,0.1-0.1,0.2l0,0    c-2.5,4.3-4.4,8.8-5.7,13.6c0,0.1,0,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c-0.1,0.2-0.2,0.4-0.3,0.6c-0.2,0.3-0.4,0.6-0.6,0.8    c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2l0,0c-0.1,0.1-0.2,0.1-0.3,0.2    c-0.1,0.1-0.2,0.1-0.3,0.2c-0.1,0.1-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1c-0.3,0.1-0.5,0.1-0.8,0.1c-0.1,0-0.2,0-0.3,0h-18.2    v24h18.5c0.2,0,0.5,0,0.7,0.1c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0.1c0.2,0.1,0.5,0.2,0.7,0.3    c0.1,0.1,0.2,0.1,0.3,0.2c0.1,0.1,0.2,0.1,0.3,0.2c0,0,0.1,0,0.1,0.1c0.1,0.1,0.2,0.1,0.2,0.2c0.1,0.1,0.2,0.2,0.3,0.3    c0.2,0.2,0.3,0.4,0.4,0.6c0.1,0.1,0.1,0.2,0.1,0.3c0,0.1,0.1,0.1,0.1,0.2v0.1c0,0.1,0.1,0.2,0.1,0.3c0,0.1,0,0.2,0.1,0.2    c0.9,3.4,2.2,6.7,3.7,9.9c0.1,0.1,0.1,0.2,0.2,0.3c0.6,1.1,1.2,2.3,1.8,3.4c0,0,0,0.1,0.1,0.1l0.1,0.1c0.1,0.1,0.1,0.3,0.2,0.4    l0,0c0,0.1,0.1,0.3,0.1,0.4s0.1,0.3,0.1,0.4c0,0.1,0,0.1,0,0.2c0,0,0,0,0,0.1v0.2c0,0.2,0,0.4,0,0.6c0,0.1,0,0.2-0.1,0.3    c0,0.1,0,0.2-0.1,0.3c0,0.1-0.1,0.2-0.1,0.4l0,0c0,0.1-0.1,0.2-0.1,0.3c-0.2,0.4-0.4,0.7-0.7,1l-2,2l-11.1,11.1l12.4,12.4l4.6,4.6    l12.9-12.9l0.2-0.2c0.3-0.3,0.6-0.5,1-0.7c0.1-0.1,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.4-0.1c0.1,0,0.2-0.1,0.3-0.1    c0.1,0,0.2,0,0.3-0.1c0.2,0,0.4,0,0.6,0c0.2,0,0.3,0,0.4,0l0,0c0.2,0,0.3,0,0.4,0.1c0.1,0,0.2,0.1,0.4,0.1c0,0,0,0,0.1,0l0,0    c0.1,0.1,0.3,0.1,0.4,0.2c0,0,0.1,0,0.1,0.1c0,0,0.1,0,0.1,0.1c4.3,2.5,8.8,4.4,13.6,5.7c0.1,0,0.2,0,0.2,0.1c0.1,0,0.2,0,0.3,0.1    h0.1c0.1,0,0.1,0,0.2,0.1c0.1,0,0.2,0.1,0.3,0.1c0.2,0.1,0.4,0.3,0.6,0.4c0.1,0.1,0.2,0.2,0.3,0.3c0.1,0.1,0.1,0.1,0.2,0.2    c0,0,0,0,0.1,0.1c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.2,0.2,0.4,0.3,0.7c0,0.1,0.1,0.1,0.1,0.2    c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.2,0.1,0.5,0.1,0.7v18.5h24v-18.2c0-0.2,0-0.4,0-0.7c0-0.1,0-0.3,0.1-0.4    c0-0.1,0.1-0.3,0.1-0.4s0.1-0.2,0.1-0.4c0-0.1,0.1-0.2,0.2-0.3s0.1-0.2,0.2-0.3c0,0,0,0,0-0.1c0.1-0.1,0.1-0.1,0.2-0.2    c0,0,0-0.1,0.1-0.1c0-0.1,0.1-0.1,0.2-0.2c0-0.1,0.1-0.1,0.1-0.1c0.2-0.2,0.5-0.4,0.8-0.6c0.1,0,0.2-0.1,0.2-0.1s0,0,0.1,0    c0.1,0,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.3-0.1c0.1,0,0.1,0,0.2-0.1c4.8-1.3,9.3-3.2,13.6-5.7l0,0c0.1,0,0.1-0.1,0.2-0.1l0,0    c0.1,0,0.2-0.1,0.3-0.1c0,0,0,0,0.1,0h0.1c0.1,0,0.1,0,0.2-0.1c0.1,0,0.1,0,0.2,0c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0s0.1,0,0.2,0    c0.3,0,0.5,0,0.8,0c0.2,0,0.4,0.1,0.6,0.1c0.1,0,0.2,0.1,0.4,0.1l0,0c0.1,0,0.2,0.1,0.3,0.1c0.4,0.2,0.7,0.4,1,0.7l0.2,0.2    l12.9,12.9l17-17l-12.9-12.9l-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2l-0.1-0.1c-0.1-0.1-0.1-0.2-0.2-0.2c0,0,0-0.1-0.1-0.1    c-0.1-0.1-0.1-0.2-0.2-0.3s-0.1-0.2-0.2-0.3l0,0c0-0.1-0.1-0.2-0.1-0.4c-0.1-0.2-0.1-0.4-0.1-0.6c0-0.3-0.1-0.5,0-0.8    c0-0.1,0-0.2,0-0.2C411.1,382.7,411.1,382.6,411.1,382.6z M361.7,391.3c-21.4,0-38.8-17.4-38.8-38.8s17.4-38.8,38.8-38.8    c21.4,0,38.8,17.4,38.8,38.8S383.1,391.3,361.7,391.3z" />
+                                                            </g>
+                                                        </g>
+                                                        <g id="Layer_1_1_"></g>
+                                                    </svg>
+                                                </span>
+                                            </td>
+                                            <td class="text-end pe-0">
+
+                                                <a class="text-dark fw-bold text-hover-primary fs-6">{{
+                                                    documentClassArray!.controls[i].get('inq_qty')?.value }}</a>
+                                                <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                    [innerHTML]="documentClassArray!.controls[i].get('uom')?.value"></span>
+                                            </td>
+                                            <td class="text-start pe-0 w-80px">
+                                                <div class="d-flex align-items-center">
+                                                    <input
+                                                        *ngIf="documentClassArray?.controls?.[i]?.get('quotation_qty')?.value != ''"
+                                                        type="number" [min]="0" class="form-control text-end w-60px p-1 h-30px"
+                                                        (input)="quotationQtyValue(i)"
+                                                        [readonly]="!documentClassArray?.controls?.[i]?.get('sku')?.value"
+                                                        formControlName="quotation_qty" value=""
+                                                        [ngClass]="{'invalid': isInvalid('quotation_qty', i) || 
+                                                                   (isSelected(i) && !documentClassArray?.controls?.[i]?.get('quotation_qty')?.value)}" />
+                                                    <i (click)="openUMConversions(i)"
+                                                        class="fa fa-file-pen fw-bold m-0 ms-3"
+                                                        [ngClass]="
+                                                    (isSelected(i) && !documentClassArray?.controls?.[i]?.get('quotation_qty')?.value) ? 'text-danger':'text-gray-800'"></i>
+                                                </div>
+                                                <span
+                                                    *ngIf="documentClassArray?.controls?.[i]?.get('quotation_qty')?.value"
+                                                    class="text-muted fw-semibold text-muted d-block fs-7">({{qtnQtyConversionValue(i,documentClassArray?.controls?.[i]?.get('quotation_qty')?.value)}}
+                                                    {{skuProduct[i].uom}})</span>
+                                            </td>
+
+                                            <td class="text-center pe-0 w-80px">
+                                                <input type="number" [min]="0" class="form-control text-end p-1 h-30px w-80px"
+                                                    (input)="unitPriceValue(i)" formControlName="unit_price" value=""
+                                                    [ngClass]="{'invalid': isInvalid('unit_price', i) || 
+                                                                   (isSelected(i) && !documentClassArray?.controls?.[i]?.get('unit_price')?.value)}" />
+                                            </td>
+                                            <td class="text-center pe-0 w-80px">
+                                                <input type="number" [min]="0" (input)="discValue(i)"
+                                                    class="form-control p-1 text-end h-30px w-80px"
+                                                    formControlName="discount_value" value="">
+                                            </td>
+                                            <!-- <td class="w-50px pe-0 text-end">
+                                                {{ netDiscount(skuProduct[i])}}</td> -->
+                                            <td class="pe-0 w-50px text-end">
+                                                <span class="badge badge-light-danger cursor-pointer fs-base"
+                                                    [ngbTooltip]="showProductTaxClasses(skuTaxclass[i])">
+                                                    {{
+                                                    totalTax(skuTaxclass[i],
+                                                    1,documentClassArray!.controls[i].get('unit_price')?.value,documentClassArray!.controls[i].value)
+                                                    ?? 0 | number : '1.2-2'
+                                                    }}
+                                                </span>
+                                            </td>
+
+                                            <td class="w-50px text-end pe-0">{{netUnitPrice(skuProduct[i],i) ?? 'N/A'}}
+                                            </td>
+                                            <td class="text-end w-50px pe-2">
+                                                <a class="text-dark fw-bold text-hover-primary fs-6">{{calculateValue(i,skuProduct[i])
+                                                    |number : '1.2-2' }}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table class="table table-row-bordered align-middle gy-4 gs-9">
+                                    <thead>
+                                        <tr
+                                            class="border-bottom border-gray-200 fs-6 text-gray-600 fw-bold bg-light bg-opacity-75">
+                                            <th class="required text-start ps-18 w-200px">STATUS</th>
+                                            <th class="required text-start w-200px">QUOTATION VALIDITY</th>
+                                            <th class="required text-start">DEL DATE</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="fw-semibold text-gray-600" id="td-none">
+                                        <tr>
+                                            <td class="ps-18 w-200px">
+                                                <select2 id="mySelect2" [overlay]="overlay"
+                                                    formControlName="quotation_status"
+                                                    class="form-control w-200px form-control-solid"
+                                                    [data]="productStatus"
+                                                    [ngClass]="{'invalid': isInvalid('quotation_status', i) || 
+                                                                   (isSelected(i) && !documentClassArray?.controls?.[i]?.get('quotation_status')?.value)}">
+                                                </select2>
+                                            </td>
+                                            <td class="w-200px">
+                                                <input type="date" class="form-control w-200px"
+                                                    formControlName="validity_end_date" max="9999-12-31"
+                                                    [ngClass]="{'invalid': isInvalid('validity_end_date', i) || 
+                                                                   (isSelected(i) && !documentClassArray?.controls?.[i]?.get('validity_end_date')?.value)}" />
+                                            </td>
+                                            <td>
+                                                <input type="date" class="form-control w-200px "
+                                                    formControlName="delivery_due_date" max="9999-12-31"
+                                                    [ngClass]="{'invalid': isInvalid('delivery_due_date', i) || 
+                                                                   (isSelected(i) && !documentClassArray?.controls?.[i]?.get('delivery_due_date')?.value)}" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <!--end::Table-->
+                            </div>
+                            <!--end::Table container-->
+                        </div>
+                    </div>
+                </ng-container>
+                <!--end::Tab Content-->
+            </ng-container>
+        </div>
+
+
+        <div class="card mt-5">
+            <div class="card-body py-1 px-5">
+                <div class="row mb-6">
+                    <!-- Terms & Conditions Column -->
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <label class="col-form-label fw-bold fs-6">Terms & Conditions</label>
+                        <div>
+                            <ckeditor [editor]="Editor"
+                                [config]="{ toolbar: [ 'heading', '|','bold','italic','link','bulletedList','numberedList','|','outdent','indent' ] }"
+                                formControlName='terms' (ready)="onReady($event)">
+                            </ckeditor>
+                        </div>
+                    </div>
+                    <!-- Remark Column -->
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <label class="col-form-label fw-bold fs-6">Remark</label>
+                        <textarea type="text" formControlName='remark' cols="8" rows="8" class="form-control"></textarea>
+                    </div>
+                    <!-- Summary and Discount/Other Expenses Column -->
+                    <div class="col-md-4">
+                        <div class="mt-2 d-flex justify-content-between align-items-center"
+                            data-kt-ecommerce-catalog-add-product="auto-options">
+                            <label class="fw-bold fs-6">TOTAL AMOUNT:</label>
+                            <label class="fw-bold fs-6">({{ currency_name }}) {{ calculateSubTotal() | number: '1.2-2' }}</label>
+                        </div>
+                        <div class="separator separator-dashed my-3"></div>
+        
+                        <!-- Discount Section -->
+                        <div class="mt-2" data-kt-ecommerce-catalog-add-product="auto-options">
+                            <label class="fw-bold fs-6">Discount</label>
+                            <div id="kt_ecommerce_add_product_options" formArrayName="discount">
+                                <div class="form-group" *ngFor="let item of DiscountArray?.controls; let i = index">
+                                    <ng-container [formGroupName]="i">
+                                        <div data-repeater-item=""
+                                            class="form-group d-flex flex-wrap align-items-center gap-3 mb-3">
+                                            <div class="w-md-100px">
+                                                <input class="form-check-input" type="checkbox" value=""
+                                                    id="flexSwitchChecked" formControlName="is_percentage" />
+                                            </div>
+                                            <div class="w-md-100px">
+                                                <input type="text" formControlName="name" class="form-control mw-100 w-100px"
+                                                    placeholder="name" />
+                                            </div>
+                                            <div class="w-md-100px d-flex">
+                                                <input type="number" formControlName="value" class="form-control mw-100 w-100px"
+                                                    placeholder="value" />
+                                                <span
+                                                    class="d-flex align-items-center fw-semibold fs-7">{{DiscountArray?.controls?.[i]?.get('is_percentage')?.value ? '(%)' : ''}}</span>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="separator separator-dashed my-3"></div>
+        
+                        <!-- Other Expenses Section -->
+                        <div class="mt-2" data-kt-ecommerce-catalog-add-product="auto-options">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="required fw-bold fs-6">Add Additional Charges</label>
+                                <span class="badge badge-light-success cursor-pointer me-12" (click)="addVariation()">+ Add Other Expenses</span>
+                            </div>
+                            <div id="kt_ecommerce_add_product_options" formArrayName="other_expenses">
+                                <div class="form-group" *ngFor="let item of taxVariationArray?.controls; let i = index">
+                                    <ng-container [formGroupName]="i">
+                                        <div data-repeater-item=""
+                                            class="form-group d-flex flex-wrap align-items-center gap-3 mb-3">
+                                            <div class="w-md-100px">
+                                                <input class="form-check-input" type="checkbox" value=""
+                                                    id="flexSwitchChecked" formControlName="is_percentage" />
+                                            </div>
+                                            <div class="w-md-100px">
+                                                <input type="text" formControlName="name" class="form-control mw-100 w-100px"
+                                                    placeholder="name" />
+                                            </div>
+                                            <div class="w-md-100px d-flex">
+                                                <input type="number" formControlName="value" class="form-control mw-100 w-100px"
+                                                    placeholder="value" />
+                                                <span
+                                                    class="d-flex align-items-center fw-semibold fs-7">{{taxVariationArray?.controls?.[i]?.get('is_percentage')?.value ? '(%)' : ''}}</span>
+                                            </div>
+                                            <div class="w-auto">
+                                                <button title="Cancel button" *ngIf="i > 0" type="button"
+                                                    data-repeater-delete="" (click)="removeVariation(i)"
+                                                    class="btn btn-sm btn-icon btn-light-danger">
+                                                    <span class="svg-icon svg-icon-1">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg">
+                                                            <rect opacity="0.5" x="7.05025" y="15.5356" width="12"
+                                                                height="2" rx="1"
+                                                                transform="rotate(-45 7.05025 15.5356)"
+                                                                fill="currentColor" />
+                                                            <rect x="8.46447" y="7.05029" width="12" height="2"
+                                                                rx="1" transform="rotate(45 8.46447 7.05029)"
+                                                                fill="currentColor" />
+                                                        </svg>
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </div>
+                            <div *ngIf="variationError" class="fv-plugins-message-container invalid-feedback">
+                                <ng-container>
+                                    <div class="fv-plugins-message-container">
+                                        <span role="alert">{{ variationErrorMsg }}</span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="separator separator-dashed my-3"></div>
+                        <div class="mt-2 d-flex justify-content-between align-items-center"
+                            data-kt-ecommerce-catalog-add-product="auto-options">
+                            <label class="fw-bold fs-6">NET TOTAL AMOUNT:</label>
+                            <label class="fw-bold fs-6">({{ currency_name }}) {{ calculateFinalAmount() | number: '1.2-2' }}</label>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Separator -->
+                <div class="separator separator-dashed my-6"></div>
+        
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between mb-2">
+                    <div>
+                        <button type="button" class="btn btn-danger" (click)="cancelInquiry()">Cancel</button>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-success" (click)="createQuotation('2')">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+
+    <!--begin::Card body-->
+    <ng-container *ngFor="let item of documentClassArray?.value">
+        <!-- Check if the item's inquiry_item matches the desired ID -->
+        <ng-container *ngIf="item.inquiry_item === quotationDataId?.value?.inquiry_item">
+            <!-- Iterate over quotation_item_specification array -->
+            <div class="table-responsive">
+                <!--begin::Table-->
+                <table class="table table-row-dashed align-middle gs-0  my-0">
+                    <!--begin::Table head-->
+                    <thead>
+                        <tr class="fs-7 fw-bold text-gray-500 border-bottom-0">
+                            <th class="min-w-100px">Specification</th>
+                            <th class="pe-0 text-start min-w-50px">Agreed</th>
+                            <th class="pe-0 text-center min-w-150px">Comment</th>
+                        </tr>
+                    </thead>
+                    <!--end::Table head-->
+                    <!--begin::Table body-->
+                    <tbody *ngIf="getQuotationItemSpecification(quotationDataId?.value?.inquiry_item)?.length > 0">
+                        <tr
+                            *ngFor="let spec of getQuotationItemSpecification(quotationDataId?.value?.inquiry_item); let specIndex = index">
+                            <td class="ps-0">
+                                <a class="text-gray-400 fw-semibold text-hover-primary mb-1 fs-6 text-start pe-0">{{
+                                    retreiveQuotationData[specIndex]?.product_specification?.name }}</a>
+                                <span class="text-gray-800 fw-bold  fs-7 d-block text-start ps-0">{{
+                                    retreiveQuotationData[specIndex]?.value }}</span>
+                            </td>
+                            <td class="text-center pe-0">
+                                <div class="d-flex align-items-center">
+                                    <!--begin::Info-->
+                                    <div class="d-flex flex-center">
+                                        <!--begin::Action-->
+                                        <div class="form-check form-switch form-check-custom form-check-solid">
+                                            <input class="form-check-input h-20px w-30px" type="checkbox" value=""
+                                                id="flexSwitchChecked" [(ngModel)]="spec.is_matched" />
+                                        </div>
+                                        <!--end::Action-->
+                                    </div>
+                                    <!--end::Info-->
+                                </div>
+                            </td>
+                            <td class="text-end pe-0">
+
+                                <input class="form-control form-control-solid w-100" type="text"
+                                    [(ngModel)]="spec.comment" />
+                            </td>
+                        </tr>
+
+                    </tbody>
+                    <tbody class="fw-bold text-gray-600"
+                        *ngIf="getQuotationItemSpecification(quotationDataId?.value?.inquiry_item)?.length == 0">
+                        <tr class="odd">
+                            <td valign="top" colspan="7" class="dataTables_empty text-center">No matching records found
+                            </td>
+                        </tr>
+                    </tbody>
+                    <!--end::Table body-->
+                </table>
+                <!--end::Table-->
+            </div>
+        </ng-container>
+    </ng-container>
+
+
+</app-modal>
+
+<app-modal #uomModal [modalConfig]="uomModalConfig">
+    <div class="table-responsive">
+        <form [formGroup]="uomForm">
+            <table class="table table-row-bordered table-row-gray-100 align-middle gs-0 gy-3">
+                <thead>
+                    <tr class="fw-bold text-muted">
+                        <th class="min-w-100px">UNIT-1</th>
+                        <th class="min-w-140px"></th>
+                        <th class="min-w-50px"></th>
+                        <th class="min-w-140px"></th>
+                        <th class="min-w-100px text-end">UNIT-2</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-start">
+                            <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">
+                                {{uomValue[currenctUOMId]?.to_uom}}
+                            </a>
+                        </td>
+                        <td>
+                            <input type="number" formControlName="to_uom_rate" class="form-control form-control-solid"
+                                [value]="uomValue[currenctUOMId]?.to_uom_rate" />
+                            <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'value is required.',
+                                    control: uomForm.controls['to_uom_rate']
+                            }"></ng-container>
+                        </td>
+                        <td>
+                            <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6"> = </a>
+                        </td>
+                        <td>
+                            <input type="number" formControlName="from_uom_rate" class="form-control form-control-solid"
+                                [value]="uomValue[currenctUOMId]?.from_uom_rate"
+                                [ngClass]="{ 'is-invalid': uomForm.controls['from_uom_rate'].hasError('required') && (uomForm.controls['from_uom_rate'].dirty || uomForm.controls['from_uom_rate'].touched) }" />
+                            <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'value is required.',
+                                    control: uomForm.controls['from_uom_rate']
+                            }"></ng-container>
+                        </td>
+                        <td class="text-end">
+                            <a class="text-dark fw-bold text-hover-primary fs-6">
+                                {{uomValue[currenctUOMId]?.from_uom}}</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+    </div>
+</app-modal>
+
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

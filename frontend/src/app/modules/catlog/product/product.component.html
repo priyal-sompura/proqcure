@@ -1,0 +1,109 @@
+<div class="card card-flush">
+    <div class="card-header align-items-center py-5 gap-2 gap-md-5">
+        <div class="card-title">
+            <div class="d-flex position-relative my-1">
+              <app-search [name]="'Product'" (buttonClicked)="search($event)"></app-search>
+            </div>
+        </div>
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
+            <div class="w-100 mw-150px">
+
+                <select2 [overlay]="overlay"
+                    class="form-control min-w-150px form-control-solid background-none border-none d-flex align-items-center pl-0"
+                    [data]="categories" placeholder="Select Categories" (update)="getfilterProduct($event)"></select2>
+            </div>
+            <a class="btn btn-primary" *ngIf="userAccess?.is_create" (click)="openQue()">Add Product</a>
+        </div>
+    </div>
+    <div class="card-body px-4 pt-0">
+        <div class="table-responsive custom-table-responsive">
+            <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_ecommerce_products_table">
+                <thead>
+                    <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+                        <th class="text-start min-w-100px">
+                          <span class="cursor-pointer" (click)="sortCandidate('sku')">SKU/PART NO
+                          <i class="bi cursor-pointer" [ngClass]="{
+                              'bi-sort-alpha-up': isDescending,
+                              'bi-sort-alpha-down': !isDescending
+                              }">
+                          </i></span>
+                        </th>
+                        <th class="min-w-200px">
+                            <span class="cursor-pointer" (click)="sortCandidate('name')"> PRODUCT NAME
+                            <i class="bi cursor-pointer"  [ngClass]="{
+                                'bi-sort-alpha-up': isDescending,
+                                'bi-sort-alpha-down': !isDescending
+                                }">
+                            </i>
+                            </span>
+                        </th>
+
+                        <th class="text-start w-50px">uom</th>
+
+                        <th class="text-start min-w-100px">Category</th>
+
+                        <th class="text-end w-125px  px-0">
+                          <span class="cursor-pointer" (click)="sortCandidate('price')">Selling Price
+                            <i class="bi cursor-pointer"  [ngClass]="{
+                                'bi-sort-alpha-up': isDescending,
+                                'bi-sort-alpha-down': !isDescending
+                                }">
+                            </i></span>
+                        </th>
+                        <th class="text-end w-125px">DISCOUNT
+                        </th>
+                        <th class="text-start w-80px px-0">
+                          <span class="cursor-pointer" (click)="sortCandidate('status')">Status
+                          <i class="bi cursor-pointer" [ngClass]="{
+                              'bi-sort-alpha-up': isDescending,
+                              'bi-sort-alpha-down': !isDescending
+                              }">
+                          </i></span>
+                        </th>
+                        <th class="text-end w-50px px-0">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="td-none" class="fw-semibold text-gray-600" *ngIf="product?.results?.length > 0">
+                    <tr
+                        *ngFor="let productlist of product?.results | paginate: { itemsPerPage: itemsPerPage, currentPage: page, totalItems: product?.count }">
+                        <td class="text-start pe-0">
+                            <span class="fw-bold">{{ productlist.sku }}</span>
+                        </td>
+                        <td class="text-start pe-0">
+                            {{ productlist.name }}
+                        </td>
+                        <td class="text-start pe-0">
+                            <span class="fw-bold">{{ productlist.uom ?? 0 }}</span>
+                        </td>
+                        <td class="text-start"><span class="text-muted fw-semibold text-muted d-block fs-7"
+                                [ngbTooltip]="catlist(productlist?.assigned_categories)">{{
+                                productlist?.assigned_categories.slice(0, 2).join(', ') }}
+                                <span *ngIf="productlist?.assigned_categories?.length > 2">...</span>
+                            </span>
+                        </td>
+                        <td class="text-end pe-0">{{ productlist.price ?? 0 | number : '1.2-2' }}</td>
+                        <td class="text-end pe-0">{{ getDiscount(productlist) ?? 0 | number : '1.2-2' }}</td>
+                        <td class="text-start pe-0" data-order="Scheduled">
+                            <div class="badge badge-light-success" *ngIf="productlist.status === 1">Active</div>
+                            <div class="badge badge-light-danger" *ngIf="productlist.status === 2">Inactive</div>
+                        </td>
+                        <td class="text-end d-flex justify-content-center align-items-center">
+                            <div>
+                                <a *ngIf="userAccess?.is_update" ngbTooltip="Edit Product" routerLink="/catlog/products/{{productlist.id}}"
+                                    class="fa fa-edit fs-7 btn-active-color-primary py-5 btn-sm px-4 me-2 cursor-pointer"></a>
+                            </div>
+
+                        </td>
+                    </tr>
+                </tbody>
+                <tbody class="fw-bold text-gray-600" *ngIf="product?.results?.length === 0">
+                    <tr class="odd">
+                        <td valign="top" colspan="7" class="dataTables_empty text-center">No matching records found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <app-pagination *ngIf="product?.results?.length > 0" #pagination
+            [paginationConfig]="paginationConfig"></app-pagination>
+    </div>
+</div>

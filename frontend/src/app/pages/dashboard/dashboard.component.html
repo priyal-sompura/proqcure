@@ -1,0 +1,788 @@
+<ng-container *ngIf="organizations?.type === 1">
+    <div class="card-toolbar d-flex justify-content-end mb-5">
+        <select
+            class="form-select form-select-transparent text-gray-800 fs-base lh-10 fw-bold w-auto select2-hidden-accessible"
+            data-control="select2" data-hide-search="true" [(ngModel)]="selectedValue"
+            (change)="onSelectChange($event)">
+            <option *ngIf="!isAllSelected || selectedValue !== 'Select All'" value="Select All">Select All</option>
+            <ng-container *ngIf="!isAllSelected || selectedValue === 'Select All'">
+                <option *ngFor="let option of options" [value]="option.value">{{ option.label }}</option>
+            </ng-container>
+        </select>
+    </div>
+    <div class="row gx-5 gx-xl-10">
+        <div class="col-xxl-6 mb-10">
+            <div class="card card-flush h-xl-100">
+                <div class="card-header border-0 pt-6">
+                    <div class="card-title">
+                        <span class="text-gray-600  fw-bold">Projects Summary</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900  btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[1], 'bg-body': !activeFilters[1]}"
+                            (click)="opensuppliermodal(1)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[1], 'bg-body': !activeFilters[1]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-10">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="card mb-5">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Number of Projects:</h5>
+                                    <span class="badge badge-light-success fs-1">{{ projectsummary?.total_projects |
+                                        number}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="card mb-5">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Estimated Cost:</h5>
+                                    <span class="badge badge-light-success fs-1">{{ projectsummary?.total_estimated_cost
+                                        | number}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="card mb-5">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Cost of Procured Products:</h5>
+                                    <span class="badge badge-light-success fs-1">{{
+                                        projectsummary?.total_procured_products | number}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="card mb-5">
+                                <div class="card-body">
+                                    <h5 class="card-title">Estimated Cost of Pending to Procure:</h5>
+                                    <span class="badge badge-light-success fs-1">{{
+                                        projectsummary?.total_cost_of_pending_to_procure |number }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold">Projects Status</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[2], 'bg-body': !activeFilters[2]}"
+                            (click)="opensuppliermodal(2)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[2], 'bg-body': !activeFilters[2]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-6 ">
+                    <div id="chart " class="w-500px">
+                        <ng-container *ngIf="statusChart">
+                            <apx-chart [series]="statusChart.series" [chart]="statusChart.chart"
+                                [dataLabels]="statusChart.dataLabels" [plotOptions]="statusChart.plotOptions"
+                                [legend]="statusChart.legend" [fill]="statusChart.fill" [xaxis]="statusChart.xaxis"
+                                [yaxis]="statusChart.yaxis" [responsive]="statusChart.responsive">
+                            </apx-chart>
+                        </ng-container>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row gx-5 gx-xl-10 ">
+        <div class=" col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold ">Cost Saving</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[3], 'bg-body': !activeFilters[3]}"
+                            (click)="opensuppliermodal(3)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[3], 'bg-body': !activeFilters[3]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-8 ">
+                    <div class="table-responsive custom-table-responsive w-510px h-100px">
+                        <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                            <thead>
+                                <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                    <th class="min-w-50px">Project Name</th>
+                                    <th class="min-w-50px">Estimated Cost</th>
+                                    <th class="min-w-50px">Actual Cost</th>
+
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-500 fw-semibold">
+                                <ng-container *ngFor="let project of projectCost">
+                                    <tr>
+                                        <td>{{project?.name}}</td>
+                                        <td>{{project?.estimated_cost}}</td>
+                                        <td>{{project?.actual_cost}}</td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold ">Spend Analysis</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[4], 'bg-body': !activeFilters[4]}"
+                            (click)="opensuppliermodal(4)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[4], 'bg-body': !activeFilters[4]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+
+                </div>
+                <div id="chart " class="w-500px ">
+                    <div class="card-body pt-6 ">
+                        <ng-container *ngIf="Categoriesoptin">
+                            <apx-chart [series]="Categoriesoptin.series " [chart]="Categoriesoptin.chart "
+                                [labels]="Categoriesoptin.labels " [responsive]="Categoriesoptin.responsive "
+                                [dataLabels]="Categoriesoptin.dataLabels ">
+                            </apx-chart>
+                        </ng-container>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row gx-5 gx-xl-10 ">
+        <div class="col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <div class="card-title ">
+                            <span class="text-gray-500 fw-bold ">Spend Analysis Top-10 Suppliers by Categories</span>
+                        </div>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[5], 'bg-body': !activeFilters[5]}"
+                            (click)="opensuppliermodal(5)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[5], 'bg-body': !activeFilters[5]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                    <!-- <div class="card-toolbar ">
+                </div> -->
+                    <div class="card-body pt-6 px-0">
+                        <div class="table-responsive custom-table-responsive  h-500px">
+                            <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                                <thead>
+                                    <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                        <th class="min-w-50px ">Category Name</th>
+                                        <th class="min-w-50px ">Spend Amount</th>
+                                        <th class="min-w-50px ">Supplier Name</th>
+                                        <th class="min-w-50px ">Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-semibold text-gray-600 ">
+                                    <ng-container *ngFor="let supplierlist of CategoriesSupplierlist ">
+                                        <tr>
+                                            <td>{{supplierlist?.category_name ?? '-'}}</td>
+                                            <td>{{supplierlist?.category_amount ?? '-'}}</td>
+                                            <td>{{ supplierlist?.top_suppliers[0]?.supplier_name ?? '-' }}</td>
+                                            <td>{{ supplierlist?.top_suppliers[0]?.total_amount ?? '-' }}</td>
+                                        </tr>
+                                    </ng-container>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold ">BOQ Status</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[6], 'bg-body': !activeFilters[6]}"
+                            (click)="opensuppliermodal(6)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[6], 'bg-body': !activeFilters[6]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-6 ">
+                    <div class="table-responsive custom-table-responsive w-500px ">
+                        <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                            <thead>
+                                <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                    <th class="min-w-50px ">Title</th>
+                                    <th class="min-w-50px ">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="fw-semibold text-gray-600 ">
+                                <tr>
+                                    <td>BOQ Completion Rate</td>
+                                    <td>{{boqlist?.boq_completion_rate}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Budget Utilization</td>
+                                    <td>{{boqlist?.budget_utilization}} %</td>
+                                </tr>
+                                <tr>
+                                    <td>Delayed Items Count</td>
+                                    <td>{{boqlist?.delayed_items_count}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Completion Rate</td>
+                                    <td>{{boqlist?.on_time_completion_rate}}</td>
+                                </tr>
+                            </tbody>
+                            <tbody class=" fw-bold text-gray-600 " *ngIf="boqlist?.result?.length===0 ">
+                                <tr class="odd ">
+                                    <td valign="top " colspan="7 " class="text-end ">No matching records found
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="mb-5 ">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="row gx-5 gx-xl-10 ">
+        <div class=" col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold ">MR Status</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[7], 'bg-body': !activeFilters[7]}"
+                            (click)="opensuppliermodal(7)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[7], 'bg-body': !activeFilters[7]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-8 ">
+                    <div class="table-responsive custom-table-responsive w-510px h-500px">
+                        <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                            <thead>
+                                <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                    <th class="min-w-50px text-center ">MR Number</th>
+                                    <th class="min-w-50px text-center ">MR Completion Rate</th>
+                                    <th class="min-w-50px text-center ">Delayed Items Count</th>
+                                    <th class="min-w-50px text-center ">Completion Rate</th>
+                                    <th class="min-w-50px text-center ">Po Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-500 fw-semibold">
+                                <ng-container *ngFor="let mr of mrlist ">
+                                    <tr>
+                                        <td class="text-center ">{{mr?.mr_number}}</td>
+                                        <td class="text-center ">{{mr?.mr_completion_rate}}</td>
+                                        <td class="text-center ">{{mr?.delayed_items_count}}</td>
+                                        <td class="text-center ">{{mr?.on_time_completion_rate}}</td>
+                                        <td class="text-center ">
+                                            <div class="badge badge-light-success"
+                                                *ngIf="mr?.po_status === 'Completed'">{{mr?.po_status}}</div>
+                                            <div class="badge badge-light-info" *ngIf="mr?.po_status === 'In Progress'">
+                                                {{mr?.po_status}}</div>
+                                            <div class="badge badge-light-warning" *ngIf="mr?.po_status === 'Pending'">
+                                                {{mr?.po_status}}</div>
+
+                                            <!-- <div class="badge badge-light-success" *ngIf="mr?.po_status === 'Completed">{{mr?.po_status}}</div> -->
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold ">Inquiry Status</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[8], 'bg-body': !activeFilters[8]}"
+                            (click)="opensuppliermodal(8)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[8], 'bg-body': !activeFilters[8]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                    <!-- <div class="card-toolbar ">
+                        <div class="d-flex justify-content-end ">
+                            <select2 [overlay]="overlay" class="form-control form-control-solid background-none border-none pl-0" [data]="materialrequisitionList" placeholder="Select MR" (update)="getMrItemById($event) "></select2>
+                        </div>
+    
+                    </div> -->
+                </div>
+                <div class="card-body pt-6 ">
+                    <div class="table-responsive custom-table-responsive w-500px ">
+                        <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                            <thead>
+                                <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                    <th class="min-w-50px ">Title</th>
+                                    <th class="min-w-50px ">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="fw-semibold text-gray-600">
+                                <tr>
+                                    <td>Inquiries in Process </td>
+                                    <td>{{Inquirylist?.inquiries_in_process}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Inquiry Suppliers Count </td>
+                                    <td>{{Inquirylist?.inquiry_supplier_count}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Quotation Count</td>
+                                    <td>{{Inquirylist?.quotation_count}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row gx-5 gx-xl-10 ">
+        <div class=" col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class="card-title ">
+                        <span class="text-gray-500 fw-bold ">PO Status</span>
+                    </div>
+                    <a type="button"
+                        class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                        [ngClass]="{'btn-primary text-white': activeFilters[9], 'bg-body': !activeFilters[9]}"
+                        (click)="opensuppliermodal(9)">
+                        <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                            [ngClass]="{'text-white': activeFilters[9], 'bg-body': !activeFilters[9]}">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                    fill="currentColor"></path>
+                            </svg>
+                        </span> Filter
+                    </a>
+                </div>
+                <div class="card-body pt-8 ">
+                    <div class="table-responsive custom-table-responsive  h-500px ">
+                        <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                            <thead>
+                                <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                    <th class="min-w-50px text-center">PO Number </th>
+                                    <th class="min-w-50px text-center">POs Issued Count </th>
+                                    <th class="min-w-50px text-center">POs Value </th>
+                                    <th class="min-w-50px text-center">Received Items</th>
+                                    <th class="min-w-50px text-center">Received Items Value</th>
+
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-500 fw-semibold ">
+                                <ng-container *ngFor="let po of polist">
+                                    <tr>
+                                        <td class="text-center">{{po?.purchase_order_number}}</td>
+                                        <td class="text-center">{{po?.total_purchase_order_issued}}</td>
+                                        <td class="text-center">{{po?.total_value_of_purchase_order_issued}}</td>
+                                        <td class="text-center">{{po?.total_received_items}}</td>
+                                        <td class="text-center">{{po?.total_value_of_received_items}}</td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xxl-6 mb-5 mb-xl-10 ">
+            <div class="card card-flush h-xl-100 ">
+                <div class="card-header border-0 pt-6 ">
+                    <div class=" card-title align-items-start flex-column ">
+                        <span class="card-label fw-bold text-gray-800 ">Delivery Order</span>
+                        <span class=" text-gray-500 mt-1 fw-semibold fs-6"> Today's delivered items based on PO due
+                            date</span>
+                    </div>
+                    <!-- <div class="card-toolbar ">
+                    <div class="d-flex justify-content-end ">
+                        <select2 [overlay]="overlay" class="form-control form-control-solid background-none border-none pl-0" [data]="materialrequisitionList" placeholder="Select MR" (update)="getDoMrItemById($event) "></select2>
+                    </div>
+                </div> -->
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[10], 'bg-body': !activeFilters[10]}"
+                            (click)="opensuppliermodal(10)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[10], 'bg-body': !activeFilters[10]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-6 ">
+
+                    <div class="table-responsive custom-table-responsive w-500px h-500px ">
+                        <table class="table align-middle table-row-dashed fs-6 " id="kt_ecommerce_category_table ">
+                            <thead>
+                                <tr class=" text-start text-black-400 fw-bold fs-7 text-uppercase gs-0 ">
+                                    <th class="min-w-50px text-start">PRODUCT REF</th>
+                                    <th class="min-w-50px text-start">SKU</th>
+                                    <th class="min-w-50px text-start">STATUS </th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-500 fw-semibold" id="td-none">
+                                <ng-container *ngFor="let order of dolist">
+                                    <tr>
+                                        <td>
+                                            <a
+                                                class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{order?.product_name}}</a>
+                                            <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                [ngbTooltip]="order?.product_description"
+                                                [innerHTML]="(order?.product_description?.length ?? 0) > 30 ? (order?.product_description?.substring(0, 30) + '...') : (order?.product_description?? '-')"></span>
+                                        </td>
+                                        <td>{{order?.sku}}</td>
+                                        <td>
+                                            <span class="badge badge-light-success">{{order?.do_status}}</span>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class=" row gx-5 gx-xl-10 ">
+        <div class="col-xxl-6 mb-10">
+            <div class="card card-flush h-xl-100">
+                <div class="card-header border-0 pt-6">
+                    <div class="card-title">
+                        <span class="text-gray-600  fw-bold">Invoice</span>
+                    </div>
+                    <div class="card-toolbar d-flex justify-content-end mb-5">
+                        <a type="button"
+                            class="btn btn-sm btn-flex fw-bold btn-color-gray-900 btn-active-color-primary bg-body"
+                            [ngClass]="{'btn-primary text-white': activeFilters[11], 'bg-body': !activeFilters[11]}"
+                            (click)="opensuppliermodal(11)">
+                            <span class="svg-icon svg-icon-6 svg-icon-muted me-1 bg-body"
+                                [ngClass]="{'text-white': activeFilters[11], 'bg-body': !activeFilters[11]}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19.0759 3H4.72777C3.95892 3 3.47768 3.83148 3.86067 4.49814L8.56967 12.6949C9.17923 13.7559 9.5 14.9582 9.5 16.1819V19.5072C9.5 20.2189 10.2223 20.7028 10.8805 20.432L13.8805 19.1977C14.2553 19.0435 14.5 18.6783 14.5 18.273V13.8372C14.5 12.8089 14.8171 11.8056 15.408 10.964L19.8943 4.57465C20.3596 3.912 19.8856 3 19.0759 3Z"
+                                        fill="currentColor"></path>
+                                </svg>
+                            </span> Filter
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-10">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="card mb-5">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total number of invoices</h5>
+                                    <span class="badge badge-light-success fs-1">{{invoice?.total_invoices |
+                                        number}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="card mb-5">
+                                <div class="card-body">
+                                    <h5 class="card-title">Value of Invoice</h5>
+                                    <span class="badge badge-light-success fs-1">{{invoice?.total_values |
+                                        number}}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <app-modal #modal [modalConfig]="modalConfig">
+        <form class="form w-100 ng-untouched ng-pristine ng-valid" novalidate="novalidate">
+            <div class="fv-row mb-10">
+                <div class="row">
+                    <div class="card-flush col-4 h-lg-50">
+                        <div class="card-header pt-5">
+                            <div class="card-title text-gray-800 fw-bold">External Filter</div>
+                        </div>
+                        <div class="card-body pt-5">
+                            <div *ngFor="let list of getFilteredOptions()">
+                                <div class="d-flex flex-stack">
+                                    <a class="text-dark fw-semibold fs-6 me-2"
+                                        [ngClass]="{'text-primary': list === selectedFilter, 'text-dark': list !== selectedFilter}">{{list.name}}</a>
+                                    <button type="button" (click)="updateFilter(list)"
+                                        class="btn btn-icon btn-sm h-auto btn-color-gray-400 btn-active-color-primary justify-content-end">
+                                        <span class="svg-icon svg-icon-2">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path _ngcontent-uwi-c79="" opacity="0.3"
+                                                    d="M4.7 17.3V7.7C4.7 6.59543 5.59543 5.7 6.7 5.7H9.8C10.2694 5.7 10.65 5.31944 10.65 4.85C10.65 4.38056 10.2694 4 9.8 4H5C3.89543 4 3 4.89543 3 6V19C3 20.1046 3.89543 21 5 21H18C19.1046 21 20 20.1046 20 19V14.2C20 13.7306 19.6194 13.35 19.15 13.35C18.6806 13.35 18.3 13.7306 18.3 14.2V17.3C18.3 18.4046 17.4046 19.3 16.3 19.3H6.7C5.59543 19.3 4.7 18.4046 4.7 17.3Z"
+                                                    fill="currentColor"></path>
+                                                <rect _ngcontent-uwi-c79="" x="21.9497" y="3.46448" width="13"
+                                                    height="2" rx="1" transform="rotate(135 21.9497 3.46448)"
+                                                    fill="currentColor"></rect>
+                                                <path _ngcontent-uwi-c79=""
+                                                    d="M19.8284 4.97161L19.8284 9.93937C19.8284 10.5252 20.3033 11 20.8891 11C21.4749 11 21.9497 10.5252 21.9497 9.93937L21.9497 3.05029C21.9497 2.498 21.502 2.05028 20.9497 2.05028L14.0607 2.05027C13.4749 2.05027 13 2.52514 13 3.11094C13 3.69673 13.4749 4.17161 14.0607 4.17161L19.0284 4.17161C19.4702 4.17161 19.8284 4.52978 19.8284 4.97161Z"
+                                                    fill="currentColor"></path>
+                                            </svg>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="separator separator-dashed my-3"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-flush col-7 h-lg-50">
+                        <div class="card-header pt-5">
+                            <h3 class="card-title text-gray-800 fw-bold"> Filter By {{ selectedFilter?.name }}
+                            </h3>
+                        </div>
+                        <div class="card-body pt-5">
+                            <div *ngIf="selectedFilter?.id == 1" [formGroup]="dateRange">
+                                <div class="card-title align-items-end flex-stack">
+                                    <span class=" text-gray-800 fw-bold">Start Date</span>
+                                    <div class="">
+                                        <input type="date" class="form-control" placeholder="Date" name="date"
+                                            format="yyyy-mm-dd" formControlName="startDate" />
+                                        <div *ngIf="dateRange.get('startDate')?.hasError('required') && dateRange.get('startDate')?.touched && dateRange.get('startDate')?.invalid"
+                                            class="fv-plugins-message-container invalid-feedback">
+                                            Start Date is required
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-title align-items-end flex-stack mt-3">
+                                    <span class=" text-gray-800 fw-bold">End Date</span>
+                                    <div class="">
+                                        <input type="date" class="form-control" placeholder="Date" name="date"
+                                            format="yyyy-mm-dd" formControlName="endDate" />
+                                        <div *ngIf="dateRange.get('endDate')?.hasError('required') && dateRange.get('endDate')?.touched && dateRange.get('endDate')?.invalid"
+                                            class="fv-plugins-message-container invalid-feedback">
+                                            End Date is required
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div *ngIf="selectedFilter?.id == 2">
+                                <div class="d-flex flex-stack">
+                                    <select2 [overlay]="overlay"
+                                        class="form-control form-control-solid background-none border-none pl-0 w-200px"
+                                        [data]="project" placeholder="Select Project"
+                                        (update)="onProjectChange($event)">
+                                    </select2>
+                                </div>
+                                <div class="d-flex flex-stack mt-3" *ngIf="subProjects.length > 0">
+                                    <select2 [overlay]="overlay"
+                                        class="form-control form-control-solid background-none border-none pl-0 w-200px"
+                                        [data]="subProjects" placeholder="Select Sub Project 1"
+                                        (update)="onSub2ProjectChange($event)">
+                                    </select2>
+                                </div>
+                                <div class="d-flex flex-stack mt-3" *ngIf="subProjects2.length > 0">
+                                    <select2 [overlay]="overlay"
+                                        class="form-control form-control-solid background-none border-none pl-0"
+                                        [data]="subProjects2" placeholder="Select Sub Project 2">
+                                    </select2>
+                                </div>
+                            </div>
+
+                            <div *ngIf="selectedFilter?.id == 3">
+                                <div class="d-flex card-title align-items-end flex-column" [formGroup]="categoryForm">
+                                    <select2 [overlay]="overlay"
+                                        class="form-control form-control-solid background-none border-none pl-0"
+                                        formControlName="category" [data]="categorieslist" placeholder="Select Category"
+                                        (update)="onCategorySelect($event)"></select2>
+                                </div>
+                            </div>
+
+                            <div *ngIf="selectedFilter?.id == 4">
+                                <div class="d-flex card-title align-items-end flex-stack" [formGroup]="supplierForm">
+                                    <select2 [overlay]="overlay"
+                                        class="form-control form-control-solid background-none border-none pl-0"
+                                        formControlName="supplier" [data]="supplierList" placeholder="Select Supplier"
+                                        (update)="getSupplierById($event)"></select2>
+                                </div>
+                            </div>
+
+                            <div *ngIf="selectedFilter?.id == 5">
+                                <div class="d-flex flex-stack" [formGroup]="MRForm">
+                                    <select2 [overlay]="overlay"
+                                        class="form-control form-control-solid background-none border-none pl-0"
+                                        formControlName="materialRequisition" [data]="materialrequisitionList"
+                                        placeholder="Select MR" (update)="getSupplierMRItembyId($event)"></select2>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </app-modal>
+
+    <ng-template #formError let-control="control" let-message="message" let-validation="validation">
+        <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+            <div class="fv-plugins-message-container">
+                <span role="alert">
+                    {{ message }}
+                </span>
+            </div>
+        </ng-container>
+    </ng-template>
+</ng-container>
+<ng-container *ngIf="organizations?.type === 2">
+    <div class="row g-6 g-xl-9">
+        <div class="col-xxl-12">
+            <!--begin::Engage widget 10-->
+            <div class="card card-flush h-md-100">
+                <!--begin::Body-->
+                <div class="card-body d-flex flex-column justify-content-between mt-9 bgi-no-repeat bgi-size-cover bgi-position-x-center pb-0"
+                    style="background-position: 100% 50%; background-image:url('assets/media/stock/900x600/42.png')">
+                    <!--begin::Wrapper-->
+                    <div class="mb-10">
+                        <!--begin::Title-->
+                        <div class="fs-2hx fw-bold text-gray-800 text-center mb-13">
+                            <span class="me-2">Welcome to your 
+                                <br />
+                                <span class="position-relative d-inline-block text-danger">
+                                    <a class="text-blue opacity-75-hover">ProQcure Supplier</a>
+                                    <!--begin::Separator-->
+                                    <span
+                                        class="position-absolute opacity-15 bottom-0 start-0 border-4 border-danger border-bottom w-100"></span>
+                                    <!--end::Separator-->
+                                </span></span>AI
+                        </div>
+                        <!--end::Title-->
+                        <!--begin::Action-->
+                        <!--begin::Action-->
+                    </div>
+                    <!--begin::Wrapper-->
+                    <!--begin::Illustration-->
+                    <img class="mx-auto h-150px h-lg-200px theme-light-show"
+                        src="assets/media/illustrations/misc/upgrade.svg" alt="" />
+                    <img class="mx-auto h-150px h-lg-200px theme-dark-show"
+                        src="assets/media/illustrations/misc/upgrade-dark.svg" alt="" />
+                    <!--end::Illustration-->
+                </div>
+                <!--end::Body-->
+            </div>
+            <!--end::Engage widget 10-->
+        </div>
+    </div>
+</ng-container>

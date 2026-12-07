@@ -1,0 +1,286 @@
+<form class="form" [formGroup]="candidateForm" novalidate="novalidate">
+    <div class="card mb-5 mb-xl-10">
+        <div class="card-header border-0 cursor-pointer" role="button" data-bs-toggle="collapse"
+            data-bs-target="#kt_account_profile_details" aria-expanded="true"
+            aria-controls="kt_account_profile_details">
+            <div class="card-title m-0">
+                <h3 class="fw-bolder m-0">Work Details</h3>
+            </div>
+        </div>
+        <div id="kt_account_profile_details" class="collapse show">
+            <div class="card-body border-top p-9">
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Department</span></label>
+                    <div class="col-lg-8 fv-row">
+                        <select2 *ngIf="!isAccessFromMyProfile" [overlay]="overlay"
+                            class="form-control form-control-solid" [data]="newDepartment" formControlName="department"
+                            id="selec2-2"></select2>
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Department is required',
+                            control: candidateForm.controls['department']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ memberDetail?.department_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span
+                            class="required">Designation</span></label>
+                    <div class="col-lg-8 fv-row">
+                        <select2 *ngIf="!isAccessFromMyProfile" [overlay]="overlay"
+                            class="form-control form-control-solid" [data]="newDesignation"
+                            formControlName="designation" id="selec2-2"></select2>
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Designation is required',
+                                control: candidateForm.controls['designation']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ memberDetail?.designation_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Joining
+                            Date</span></label>
+                    <div class="col-lg-8 fv-row">
+                        <input *ngIf="!isAccessFromMyProfile" [readonly]="isAccessFromMyProfile" type="date"
+                            class="form-control form-control-lg form-control-solid" placeholder="Joining Date"
+                            name="date_of_joining" formControlName="date_of_joining" />
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Joining Date is required',
+                                control: candidateForm.controls['date_of_joining']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ memberDetail?.date_of_joining }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="">Role</span></label>
+                    <div *ngIf="roleList?.results?.length == 0" class="col-lg-8 fv-row">
+                        <div class="card-toolbar" routerLink="/access-management" data-bs-toggle="tooltip"
+                            data-bs-placement="top" data-bs-trigger="hover" title="Click to add a user"0>
+                            <a class="btn btn-sm btn-primary">
+                                <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr075.svg'"
+                                    class="svg-icon svg-icon-3"></span>
+                                Create Role
+                            </a>
+                        </div>
+                    </div>
+                    <div *ngIf="roleList?.results?.length > 0" class="col-lg-8 fv-row">
+                        <select2 *ngIf="!isAccessFromMyProfile" [overlay]="overlay"
+                            class="form-control form-control-solid" [data]="newRole"
+                            formControlName="role" id="selec2-2"></select2>
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'role is required',
+                                control: candidateForm.controls['role']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ selectedRole?.name }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Status</span></label>
+                    <div class="col-lg-8 fv-row">
+                        <select2 *ngIf="!isAccessFromMyProfile" [overlay]="overlay" formControlName="status"
+                            class="form-control form-control-solid" [data]="newStatus" id="selec2-2"></select2>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ memberDetail?.status == 1 ? 'Active': 'Inactive' }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Work
+                            Address</span></label>
+                    <div class="col-lg-8 fv-row" *ngIf="workAddress?.results?.length > 0">
+                        <select2 *ngIf="!isAccessFromMyProfile" [overlay]="overlay"
+                            class="form-control form-control-solid" [data]="newWork_address"
+                            formControlName="work_address" id="selec2-2"></select2>
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Work Address is required',
+                            control: candidateForm.controls['work_address']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{memberDetail?.work_address_data?.address_line_1}}
+                            {{memberDetail?.work_address_data?.address_line_2}}
+                            {{memberDetail?.work_address_data?.city}} {{memberDetail?.work_address_data?.state}}
+                            {{memberDetail?.work_address_data?.country}} -
+                            {{memberDetail?.work_address_data?.postal_code}}
+                        </div>
+                    </div>
+
+                    <div *ngIf="workAddress?.results?.length === 0" class="col-lg-8 fv-row">
+                        <div class="card-toolbar" (click)="createWorkAddress()" data-bs-toggle="tooltip" data-bs-placement="top"
+                            data-bs-trigger="hover" title="Click to add a Work Address">
+                            <a class="btn btn-sm btn-primary">
+                                <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr075.svg'"
+                                    class="svg-icon svg-icon-3"></span>
+                                Create Work Address
+                            </a>
+                        </div>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Please Create Work Address',
+                                control: candidateForm.controls['work_address']
+                            }"></ng-container>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label fw-bold fs-6"><span>Reporting Person</span></label>
+                    <div class="col-lg-8 fv-row">
+                        <select2 *ngIf="!isAccessFromMyProfile" [overlay]="overlay" formControlName="reporting_person"
+                            class="form-control form-control-solid" [data]="newReporting_person" id="selec2-2">
+                        </select2>
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Reporting Person is required',
+                                control: candidateForm.controls['reporting_person']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ reporting_person }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-6">
+                    <label class="col-lg-4 col-form-label required fw-bold fs-6">Employee code</label>
+                    <div class="col-lg-8 fv-row">
+                        <input *ngIf="!isAccessFromMyProfile" [readonly]="isAccessFromMyProfile" type="text"
+                            class="form-control form-control-lg form-control-solid" placeholder="Employee code"
+                            formControlName="org_member_id" />
+                        <ng-container *ngIf="!isAccessFromMyProfile" [ngTemplateOutlet]="formError"
+                            [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Employee code is required',
+                                control: candidateForm.controls['org_member_id']
+                            }"></ng-container>
+                        <div *ngIf="isAccessFromMyProfile" class="form-control form-control-lg form-control-solid">
+                            {{ memberDetail?.org_member_id }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="card mb-5 mb-xl-10">
+            <div class="card-header border-0 cursor-pointer" role="button" data-bs-toggle="collapse"
+                data-bs-target="#kt_account_signin_method">
+                <div class="card-title m-0">
+                    <h3 class="fw-bold m-0">Bank Details</h3>
+                </div>
+            </div>
+            <div id="kt_account_settings_persona_address" class="collapse show">
+                <div class="card-body border-top p-9">
+                    <ng-container>
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label fw-bold fs-6">Bank Name</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="Bank Name" formControlName="bank_name" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: '',
+                                    message: 'Bank Name is required',
+                                    control: candidateForm.controls['bank_name']
+                                }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label fw-bold fs-6">IFSC Code</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="IFSC Code" formControlName="ifsc_code" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'IFSC Code is required',
+                                    control: candidateForm.controls['ifsc_code']
+                                }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label fw-bold fs-6">Branch Name</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="Branch Name" formControlName="branch_name" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Branch Name is required',
+                                control: candidateForm.controls['branch_name']
+                                }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="row mb-6">
+                            <label class="col-lg-4 col-form-label fw-bold fs-6">Bank Account Number</label>
+                            <div class="col-lg-8 fv-row">
+                                <input type="text" class="form-control form-control-lg form-control-solid"
+                                    placeholder="Bank Account Number" formControlName="bank_account_number" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Bank Account Number is required',
+                                control: candidateForm.controls['bank_account_number']
+                                }"></ng-container>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div> -->
+
+        <div class="row w-100">
+            <div class="card-footer d-flex py-6 px-9 w-50">
+                <button type="button" class="btn btn-secondary" [disabled]="isLoading" (click)="Cancel()">
+                    <ng-container *ngIf="!isLoading">Cancel</ng-container>
+                    <ng-container *ngIf="isLoading">
+                        <span clas="indicator-progress" [style.display]="'block'">
+                            Please wait...{{ " " }}
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </ng-container>
+                </button>
+            </div>
+            <div class="card-footer d-flex justify-content-end py-6 px-9 w-50">
+                <ng-container *ngIf="userAccess?.is_create || userAccess?.is_update">
+                    <button *ngIf="!isAccessFromMyProfile" type="button" class="btn btn-primary" [disabled]="isLoading" (click)="saveCandidateDetails()">
+                        <ng-container *ngIf="!isLoading">Save Changes</ng-container>
+                        <ng-container *ngIf="isLoading">
+                            <span clas="indicator-progress" [style.display]="'block'">
+                                Please wait...{{ " " }}
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </ng-container>
+                    </button>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+</form>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control?.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

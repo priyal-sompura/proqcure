@@ -1,0 +1,38 @@
+.cur-ptr {
+    cursor: pointer;
+}
+
+.margin-top-10 {
+    margin-top: 10%;
+}
+
+.card-center {
+    margin: 0 auto;
+    float: none;
+    margin-bottom: 10px;
+    width: 50%;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.float-right {
+    float: right;
+}
+
+.card-vertical-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin-top: 7rem;
+}
+
+.w-50 {
+    width: 50% !important;
+}
+
+.text-blue {
+    color: #223870 !important;
+}

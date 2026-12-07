@@ -1,0 +1,327 @@
+<div class="card">
+    <div class="card-header border-0 pt-6">
+        <div class="card-title">
+            <div class="d-flex position-relative my-1">
+                <app-search [name]="'BOQ'" (buttonClicked)="search($event)"></app-search>
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div class="d-flex justify-content-end">
+                <select2 [overlay]="overlay" *ngIf="clickedItem?.length == 1"
+                    class="form-control min-w-150px form-control-solid background-none border-none d-flex align-items-center pl-0"
+                    [data]="project" placeholder="Select Project" (update)="getBoq($event)"></select2>
+                <!-- <select2 [overlay]="overlay" class="form-control form-control-solid background-none border-none d-flex align-items-center pl-0" [data]="boqList" placeholder="Select Boq" (update)="getBoqItemById($event)" [disabled]="isDisabled">
+                </select2> -->
+            </div>
+            <button *ngIf="userAccess.is_create" type="button" class="btn text-nowrap btn-primary"
+                (click)="createBoq()">
+                <span class="svg-icon svg-icon-2">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect opacity="0.5" x="11.364" y="20.364" width="16" height="2" rx="1"
+                            transform="rotate(-90 11.364 20.364)" fill="currentColor"></rect>
+                        <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="currentColor"></rect>
+                    </svg>
+                </span>
+                Add BOQ
+            </button>
+        </div>
+    </div>
+    <div class="card-body pt-0">
+        <div class="table-responsive custom-table-responsive">
+            <div class="d-flex flex-stack">
+                <div class="badge badge-lg badge-light-primary">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <span class="svg-icon svg-icon-2x svg-icon-primary me-3">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.3"
+                                    d="M14.1 15.013C14.6 16.313 14.5 17.813 13.7 19.113C12.3 21.513 9.29999 22.313 6.89999 20.913C5.29999 20.013 4.39999 18.313 4.39999 16.613C5.09999 17.013 5.99999 17.313 6.89999 17.313C8.39999 17.313 9.69998 16.613 10.7 15.613C11.1 15.713 11.5 15.813 11.9 15.813C12.7 15.813 13.5 15.513 14.1 15.013ZM8.5 12.913C8.5 12.713 8.39999 12.513 8.39999 12.313C8.39999 11.213 8.89998 10.213 9.69998 9.613C9.19998 8.313 9.30001 6.813 10.1 5.513C10.6 4.713 11.2 4.11299 11.9 3.71299C10.4 2.81299 8.49999 2.71299 6.89999 3.71299C4.49999 5.11299 3.70001 8.113 5.10001 10.513C5.80001 11.813 7.1 12.613 8.5 12.913ZM16.9 7.313C15.4 7.313 14.1 8.013 13.1 9.013C14.3 9.413 15.1 10.513 15.3 11.713C16.7 12.013 17.9 12.813 18.7 14.113C19.2 14.913 19.3 15.713 19.3 16.613C20.8 15.713 21.8 14.113 21.8 12.313C21.9 9.513 19.7 7.313 16.9 7.313Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M9.69998 9.61307C9.19998 8.31307 9.30001 6.81306 10.1 5.51306C11.5 3.11306 14.5 2.31306 16.9 3.71306C18.5 4.61306 19.4 6.31306 19.4 8.01306C18.7 7.61306 17.8 7.31306 16.9 7.31306C15.4 7.31306 14.1 8.01306 13.1 9.01306C12.7 8.91306 12.3 8.81306 11.9 8.81306C11.1 8.81306 10.3 9.11307 9.69998 9.61307ZM8.5 12.9131C7.1 12.6131 5.90001 11.8131 5.10001 10.5131C4.60001 9.71306 4.5 8.91306 4.5 8.01306C3 8.91306 2 10.5131 2 12.3131C2 15.1131 4.2 17.3131 7 17.3131C8.5 17.3131 9.79999 16.6131 10.8 15.6131C9.49999 15.1131 8.7 14.1131 8.5 12.9131ZM18.7 14.1131C17.9 12.8131 16.7 12.0131 15.3 11.7131C15.3 11.9131 15.4 12.1131 15.4 12.3131C15.4 13.4131 14.9 14.4131 14.1 15.0131C14.6 16.3131 14.5 17.8131 13.7 19.1131C13.2 19.9131 12.6 20.5131 11.9 20.9131C13.4 21.8131 15.3 21.9131 16.9 20.9131C19.3 19.6131 20.1 16.5131 18.7 14.1131Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </span>
+                        <ng-container *ngFor="let item of clickedItem; let i = index">
+                            <span class="svg-icon svg-icon-2x svg-icon-primary mx-1" *ngIf="i !== 0">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M12.6343 12.5657L8.45001 16.75C8.0358 17.1642 8.0358 17.8358 8.45001 18.25C8.86423 18.6642 9.5358 18.6642 9.95001 18.25L15.4929 12.7071C15.8834 12.3166 15.8834 11.6834 15.4929 11.2929L9.95001 5.75C9.5358 5.33579 8.86423 5.33579 8.45001 5.75C8.0358 6.16421 8.0358 6.83579 8.45001 7.25L12.6343 11.4343C12.9467 11.7467 12.9467 12.2533 12.6343 12.5657Z"
+                                        fill="currentColor" />
+                                </svg>
+                            </span>
+                            <a class="cursor-pointer" (click)="onItemClick(item,i)">{{ item.name }}</a>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="badge badge-lg badge-primary" *ngIf="clickedItem.length === 1">
+                    <span id="kt_file_manager_items_counter">{{ clickedItem.length === 1 ? (clickedItem.length > 1 ?
+                        clickedItem.length : (boq?.results?.length ?? 0)) : (boq?.results?.length ?? 0) }} items</span>
+                </div>
+            </div>
+            <table class="table align-middle table-row-dashed fs-6 gy-5 dataTable no-footer"
+                id="kt_ecommerce_category_table ">
+                <thead *ngIf="clickedItem?.length === 1">
+                    <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-50px">
+                            <span class="cursor-pointer" (click)="sortBoq('boq_number')">BOQ No.
+                                <i class="bi cursor-pointer" [ngClass]="{
+                              'bi-sort-alpha-up': isDescending,
+                              'bi-sort-alpha-down': !isDescending
+                              }">
+                                </i>
+                            </span>
+                        </th>
+
+                        <th class="min-w-80px">
+                            <span class="cursor-pointer" (click)="sortBoq('created_at')">Boq Date
+                                <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                                </i>
+                            </span>
+                        </th>
+
+                        <th class="min-w-50px">
+                            <span class="cursor-pointer" (click)="sortBoq('project__code')">Project code
+                                <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                                </i>
+                            </span>
+                        </th>
+                        <th class="min-w-50px">
+                            <span class="cursor-pointer" (click)="sortBoq('project__name')">Project Name
+                                <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                                </i>
+                            </span>
+                        </th>
+                        <th class="min-w-50px text-end">BOQ BUDGET</th>
+                        <th class="min-w-50px text-end">Action</th>
+                    </tr>
+                </thead>
+                <thead *ngIf="clickedItem?.length > 1">
+                    <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-50px">
+                            <span class="cursor-pointer" (click)="sortviewBoq('part_no')">SKU/Part NO.
+                                <i class="bi cursor-pointer" [ngClass]="{
+                                'bi-sort-alpha-up': isDescending,
+                                'bi-sort-alpha-down': !isDescending
+                                }">
+                                </i>
+                            </span>
+                        </th>
+                        <th class="min-w-50px">
+                            <span class="cursor-pointer" (click)="sortviewBoq('product_name')">Product Name
+                                <i class="bi cursor-pointer" [ngClass]="{
+                                'bi-sort-alpha-up': isDescending,
+                                'bi-sort-alpha-down': !isDescending
+                                }">
+                                </i>
+                            </span>
+                        </th>
+                        <th class="min-w-80px">BOQ QTY </th>
+                        <th class="min-w-50px">UOM </th>
+                        <th class="min-w-50px text-end">Est. U/Price ( {{currencyname}} )</th>
+                        <th class="min-w-50px text-end">Total</th>
+                        <th class="min-w-50px text-start">Remark</th>
+                        <th class="min-w-50px text-end">Req. Date</th>
+                        <th class="min-w-50px text-center">Spec</th>
+                        <th class="min-w-50px text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-500 fw-semibold" id="td-none"
+                    *ngIf="boq?.results?.length > 0 && clickedItem?.length === 1">
+                    <ng-container
+                        *ngFor="let i = index; let boqItemListData of boq?.results | paginate : { itemsPerPage: limit, currentPage: page, totalItems: boq?.count} ">
+                        <tr>
+                            <td (click)="onItemClick(boqItemListData)"
+                                class="flex-grow-1 mw-80px overflow-auto text-start min-w-150px line2 cursor-pointer">{{
+                                boqItemListData.boq_number }}
+                            </td>
+                            <td class="text-start min-w-50px">{{ boqItemListData.created_at | date :'MMM d, y' ?? "-" }}
+                            </td>
+                            <td class="text-start min-w-50px">{{ boqItemListData.project_code ?? "-" }}</td>
+                            <td class="min-w-250px">
+                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{boqItemListData
+                                    && boqItemListData.project_name ?
+                                    boqItemListData?.project_name : '-' }}</a>
+                                <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                    [ngbTooltip]="boqItemListData?.project_details"
+                                    [innerHTML]="(boqItemListData?.project_details?.length ?? 0) > 30 ? (boqItemListData?.project_details?.substring(0, 30) + '...') : (boqItemListData?.project_details ?? '-')"></span>
+                            </td>
+                            <td class="flex-grow-1 overflow-auto text-end min-w-50px">
+                                {{ boqItemListData.total_boq_amount | number : '1.2-2' }}
+                            </td>
+                            <td class="flex-grow-1 overflow-auto min-w-50px text-end">
+                                <a *ngIf="boqItemListData?.attachement"
+                                    (click)="downloadfile(boqItemListData?.attachement)">
+                                    <i class="fa-solid fa-download fw-bold cursor-pointer dark-icon"
+                                        ngbTooltip="Download attachment" placement="left"></i>
+                                </a>
+                                <a *ngIf="!boqItemListData?.attachement">
+                                    <i class="fa-solid fa-download fw-bold cursor-pointer"
+                                        ngbTooltip="Attachment not available" placement="left"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+                <tbody class="text-gray-500 fw-semibold" id="td-none"
+                    *ngIf="itemData?.length > 0 && clickedItem?.length > 1">
+                    <ng-container *ngFor="let i = index; let boqItemListData of itemData">
+                        <tr>
+                            <td class="flex-grow-1 mw-80px overflow-auto text-start min-w-150px line2">{{
+                                boqItemListData.part_no }}
+                            </td>
+                            <td class="min-w-200px">
+                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{boqItemListData ?
+                                    boqItemListData?.product_name : '-' }}</a>
+                                <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                    [ngbTooltip]="boqItemListData?.product_description | stripHtml"
+                                    [innerHTML]="(boqItemListData?.product_description?.length ?? 0) > 30 ? (boqItemListData?.product_description?.substring(0, 30) + '...') : (boqItemListData?.product_description ?? '-')"></span>
+
+                            </td>
+                            <td class="text-start min-w-50px" *ngIf="!isChecked[boqItemListData.id]">{{
+                                boqItemListData.boq_qty ?? "-" | number }}</td>
+                            <td class="text-start min-w-50px" *ngIf="isChecked[boqItemListData.id]">
+                                <input type="number" OnlyInt [(ngModel)]="clickedItems[boqItemListData.id].boq_qty"
+                                    class="form-control  w-70px " />
+                            </td>
+
+                            <td class="text-start min-w-50px">{{ boqItemListData.uom ?? "-" }}</td>
+                            <td class="text-end min-w-50px">{{ boqItemListData.price ?? "-" | number : '1.2-2' }}</td>
+                            <td class="text-end min-w-50px">{{ boqItemListData.price * boqItemListData.boq_qty | number
+                                : '1.2-2' }}</td>
+                            <td class="flex-grow-1 mw-100px overflow-auto text-start max-w-50px cursor-pointer">
+                                <a class="fa-solid fa-file-shield fs-7 btn-active-color-primary py-5 btn-sm px-4 me-2 cursor-pointer"
+                                    (click)="openTermsModal(boqItemListData)"></a>
+                            </td>
+                            <td class="flex-grow-1 overflow-auto text-end min-w-50px">
+                                {{ boqItemListData.due_date |date :'MMM d, y' ?? "N/A" }}
+                            </td>
+                            <td class="flex-grow-1  overflow-auto text-end min-w-50px">
+                                <span (click)="openBoqItemModal(boqItemListData.id)" *ngIf="userAccess.is_read" ngbTooltip="View Specification" class="svg-icon svg-icon-2 cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                        version="1.1" id="Layer_1" x="0px" y="0px" viewBox="0 0 550 550"
+                                        style="enable-background:new 0 0 550 550;" xml:space="preserve">
+                                        <path style="fill:#111111;"
+                                            d="M419,35H131c-52.8,0-96,43.2-96,96v288c0,52.8,43.2,96,96,96h288c52.8,0,96-43.2,96-96V131  C515,78.2,471.8,35,419,35z" />
+                                        <g id="_x37_617_-_Work">
+                                            <g>
+                                                <path style="fill:#FFFFFF;"
+                                                    d="M172.6,167.6h89.8c3.7,0,6.6-3,6.6-6.6v-5.7c0-0.1,0-0.2,0-0.3s0-0.2,0-0.3V133v-0.1v-0.1v-6.5    c0-3.7-3-6.6-6.6-6.6h-89.8c-3.7,0-6.6,3-6.6,6.6v28.4c0,0.1,0,0.2,0,0.3s0,0.2,0,0.3v5.7C165.9,164.6,168.9,167.6,172.6,167.6z" />
+                                                <path style="fill:#FFFFFF;"
+                                                    d="M310.4,155v127.6l2-2c1.5-1.5,4-1.5,5.6,0l6.6,6.6V136.9H277V151h29.5    C308.6,151,310.4,152.8,310.4,155z" />
+                                                <path style="fill:#FFFFFF;"
+                                                    d="M288.6,399.1c0-1,0.4-2.1,1.2-2.8l0.2-0.2H128.5c-2.2,0-3.9-1.8-3.9-3.9V155c0-2.2,1.8-3.9,3.9-3.9    H158v-14.2h-47.6v273.4h187.8l-8.4-8.4C289.1,401.1,288.6,400.1,288.6,399.1z" />
+                                                <path style="fill:#FFFFFF;"
+                                                    d="M158,158.9h-25.5v229.3h165.4l4.6-4.6v-3.3c-1.2-2.6-2.3-5.2-3.1-7.9H280c-2.2,0-3.9-1.8-3.9-3.9    v-5.1h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.2h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.8    c0-2.2,1.8-3.9,3.9-3.9h19.4c1.1-3.5,2.5-6.9,4.2-10.1L289.7,309c-1.5-1.5-1.5-4,0-5.6l12.7-12.7V158.9h-25.5v2    c0,8-6.5,14.5-14.5,14.5h-89.8c-8,0-14.5-6.5-14.5-14.5v-2H158z M189.2,212.1h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,213.8,187,212.1,189.2,212.1z M189.2,225.2h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,226.9,187,225.2,189.2,225.2z M189.2,255.5h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9S187,255.5,189.2,255.5z M189.2,268.6h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-100    c-2.2,0-3.9-1.8-3.9-3.9S187,268.6,189.2,268.6z M189.2,298.9H271c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-81.8    c-2.2,0-3.9-1.8-3.9-3.9C185.3,300.7,187,298.9,189.2,298.9z M189.2,312h88.4c2.2,0,3.9,1.8,3.9,3.9s-1.8,3.9-3.9,3.9h-88.4    c-2.2,0-3.9-1.8-3.9-3.9S187,312,189.2,312z M171.3,362.5H152v-19.3h19.3V362.5z M171.3,319.1H152v-19.3h19.3V319.1z M171.3,275.6    H152v-19.3h19.3V275.6z M171.3,212.9v19.3H152v-19.3H171.3z" />
+                                                <path style="fill:#FFFFFF;"
+                                                    d="M411.1,382.6c0-0.1,0-0.2,0-0.2c0-0.1,0-0.1,0-0.2c0-0.1,0-0.1,0.1-0.2v-0.1c0,0,0,0,0-0.1    c0-0.1,0.1-0.2,0.1-0.3c0,0,0-0.1,0.1-0.1c0,0,0-0.1,0.1-0.1c2.5-4.3,4.4-9,5.7-13.8c0-0.1,0-0.1,0-0.1l0,0c0-0.1,0.1-0.2,0.1-0.3    c0.1-0.1,0.1-0.3,0.2-0.4c0.1-0.2,0.3-0.4,0.4-0.6c0.1-0.1,0.2-0.2,0.3-0.3c0.1-0.1,0.2-0.2,0.3-0.2c0,0,0,0,0.1-0.1    s0.2-0.1,0.3-0.2c0.1-0.1,0.2-0.1,0.3-0.2c0.2-0.1,0.4-0.2,0.7-0.3c0.1,0,0.1-0.1,0.2-0.1s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0    c0.2,0,0.5-0.1,0.7-0.1h18.5v-24h-18.2c-0.1,0-0.2,0-0.3,0c-0.3,0-0.5,0-0.8-0.1c-0.1,0-0.3-0.1-0.4-0.1s-0.2-0.1-0.4-0.1    c-0.1,0-0.2-0.1-0.3-0.2c-0.1-0.1-0.2-0.1-0.3-0.2l0,0c-0.1-0.1-0.2-0.1-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2s-0.1-0.1-0.2-0.2    s-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.2-0.3c0-0.1-0.1-0.2-0.1-0.2s0,0,0-0.1c0-0.1-0.1-0.1-0.1-0.2    c0-0.1-0.1-0.2-0.1-0.2v-0.1v-0.1c-1.3-4.8-3.2-9.5-5.7-13.8l0,0c0-0.1-0.1-0.1-0.1-0.2l0,0c0-0.1-0.1-0.2-0.1-0.3    s-0.1-0.1-0.1-0.2c0-0.1,0-0.1-0.1-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.3,0-0.5,0-0.8    c0-0.2,0.1-0.4,0.1-0.6c0-0.1,0.1-0.2,0.1-0.4l0,0c0-0.1,0.1-0.2,0.2-0.3c0.1-0.1,0.1-0.2,0.2-0.3c0,0,0-0.1,0.1-0.1    c0.1-0.1,0.1-0.2,0.2-0.2l0.1-0.1c0.1-0.1,0.1-0.1,0.2-0.2l0.2-0.2l12.9-12.9l-17-17l-13.5,13c-0.3,0.3-0.6,0.5-1,0.7    c-0.1,0.1-0.2,0.1-0.3,0.1l0,0c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1s-0.1,0-0.2,0h-0.1c0,0,0,0-0.1,0    c-0.1,0-0.1,0-0.2,0s-0.1,0-0.2,0c-0.3,0-0.6,0-0.9-0.1h-0.1c-0.1,0-0.2,0-0.2-0.1c0,0,0,0-0.1,0h-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1    l0,0c-0.1,0-0.1-0.1-0.2-0.1l0,0c-4.3-2.5-9-4.4-13.8-5.7h-0.1h-0.1c-0.1,0-0.2-0.1-0.2-0.1c-0.1,0-0.1-0.1-0.2-0.1c0,0,0,0-0.1,0    c-0.1,0-0.2-0.1-0.2-0.1c-0.2-0.1-0.4-0.3-0.6-0.4c-0.1-0.1-0.1-0.1-0.2-0.2l0,0c-0.1-0.1-0.1-0.1-0.2-0.2c0,0,0,0-0.1-0.1    c-0.1-0.1-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.4c-0.1-0.1-0.1-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.1-0.4c0-0.1-0.1-0.3-0.1-0.4    s-0.1-0.3-0.1-0.4c0-0.2,0-0.4,0-0.7v-18.2h-24v18.5c0,0.2,0,0.5-0.1,0.7c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.1,0,0.1-0.1,0.2    c-0.1,0.2-0.2,0.5-0.3,0.7c-0.1,0.1-0.1,0.2-0.2,0.3s-0.1,0.2-0.2,0.3c0,0,0,0.1-0.1,0.1c-0.1,0.1-0.1,0.2-0.2,0.3    c-0.1,0.1-0.2,0.2-0.3,0.3c-0.2,0.2-0.4,0.3-0.6,0.4c-0.1,0.1-0.3,0.1-0.4,0.2c-0.1,0-0.2,0.1-0.3,0.1l0,0h-0.1    c-4.8,1.3-9.5,3.2-13.8,5.7c0,0-0.1,0-0.1,0.1l-0.1,0.1c-0.1,0.1-0.3,0.1-0.4,0.2l0,0c0,0,0,0-0.1,0c-0.1,0-0.2,0.1-0.4,0.1    c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0-0.4,0H331c-0.2,0-0.4,0-0.6,0c-0.1,0-0.2,0-0.3-0.1c-0.1,0-0.2,0-0.3-0.1    c-0.1,0-0.2-0.1-0.4-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1c-0.4-0.2-0.7-0.4-1-0.7l-2.5-2.5L315.1,289l-17,17l12.9,12.9l0.2,0.2    c0.3,0.3,0.5,0.6,0.7,1c0.1,0.1,0.1,0.2,0.1,0.3l0,0c0,0.1,0.1,0.2,0.1,0.4c0.1,0.2,0.1,0.4,0.1,0.6c0.1,0.5,0.1,1-0.1,1.5    c0,0.1,0,0.1,0,0.2s0,0.1-0.1,0.2c0,0.1-0.1,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c0,0.1-0.1,0.1-0.1,0.2l0,0    c-2.5,4.3-4.4,8.8-5.7,13.6c0,0.1,0,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c-0.1,0.2-0.2,0.4-0.3,0.6c-0.2,0.3-0.4,0.6-0.6,0.8    c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2l0,0c-0.1,0.1-0.2,0.1-0.3,0.2    c-0.1,0.1-0.2,0.1-0.3,0.2c-0.1,0.1-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1c-0.3,0.1-0.5,0.1-0.8,0.1c-0.1,0-0.2,0-0.3,0h-18.2    v24h18.5c0.2,0,0.5,0,0.7,0.1c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0.1c0.2,0.1,0.5,0.2,0.7,0.3    c0.1,0.1,0.2,0.1,0.3,0.2c0.1,0.1,0.2,0.1,0.3,0.2c0,0,0.1,0,0.1,0.1c0.1,0.1,0.2,0.1,0.2,0.2c0.1,0.1,0.2,0.2,0.3,0.3    c0.2,0.2,0.3,0.4,0.4,0.6c0.1,0.1,0.1,0.2,0.1,0.3c0,0.1,0.1,0.1,0.1,0.2v0.1c0,0.1,0.1,0.2,0.1,0.3c0,0.1,0,0.2,0.1,0.2    c0.9,3.4,2.2,6.7,3.7,9.9c0.1,0.1,0.1,0.2,0.2,0.3c0.6,1.1,1.2,2.3,1.8,3.4c0,0,0,0.1,0.1,0.1l0.1,0.1c0.1,0.1,0.1,0.3,0.2,0.4    l0,0c0,0.1,0.1,0.3,0.1,0.4s0.1,0.3,0.1,0.4c0,0.1,0,0.1,0,0.2c0,0,0,0,0,0.1v0.2c0,0.2,0,0.4,0,0.6c0,0.1,0,0.2-0.1,0.3    c0,0.1,0,0.2-0.1,0.3c0,0.1-0.1,0.2-0.1,0.4l0,0c0,0.1-0.1,0.2-0.1,0.3c-0.2,0.4-0.4,0.7-0.7,1l-2,2l-11.1,11.1l12.4,12.4l4.6,4.6    l12.9-12.9l0.2-0.2c0.3-0.3,0.6-0.5,1-0.7c0.1-0.1,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.4-0.1c0.1,0,0.2-0.1,0.3-0.1    c0.1,0,0.2,0,0.3-0.1c0.2,0,0.4,0,0.6,0c0.2,0,0.3,0,0.4,0l0,0c0.2,0,0.3,0,0.4,0.1c0.1,0,0.2,0.1,0.4,0.1c0,0,0,0,0.1,0l0,0    c0.1,0.1,0.3,0.1,0.4,0.2c0,0,0.1,0,0.1,0.1c0,0,0.1,0,0.1,0.1c4.3,2.5,8.8,4.4,13.6,5.7c0.1,0,0.2,0,0.2,0.1c0.1,0,0.2,0,0.3,0.1    h0.1c0.1,0,0.1,0,0.2,0.1c0.1,0,0.2,0.1,0.3,0.1c0.2,0.1,0.4,0.3,0.6,0.4c0.1,0.1,0.2,0.2,0.3,0.3c0.1,0.1,0.1,0.1,0.2,0.2    c0,0,0,0,0.1,0.1c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.2,0.2,0.4,0.3,0.7c0,0.1,0.1,0.1,0.1,0.2    c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.2,0.1,0.5,0.1,0.7v18.5h24v-18.2c0-0.2,0-0.4,0-0.7c0-0.1,0-0.3,0.1-0.4    c0-0.1,0.1-0.3,0.1-0.4s0.1-0.2,0.1-0.4c0-0.1,0.1-0.2,0.2-0.3s0.1-0.2,0.2-0.3c0,0,0,0,0-0.1c0.1-0.1,0.1-0.1,0.2-0.2    c0,0,0-0.1,0.1-0.1c0-0.1,0.1-0.1,0.2-0.2c0-0.1,0.1-0.1,0.1-0.1c0.2-0.2,0.5-0.4,0.8-0.6c0.1,0,0.2-0.1,0.2-0.1s0,0,0.1,0    c0.1,0,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.3-0.1c0.1,0,0.1,0,0.2-0.1c4.8-1.3,9.3-3.2,13.6-5.7l0,0c0.1,0,0.1-0.1,0.2-0.1l0,0    c0.1,0,0.2-0.1,0.3-0.1c0,0,0,0,0.1,0h0.1c0.1,0,0.1,0,0.2-0.1c0.1,0,0.1,0,0.2,0c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0s0.1,0,0.2,0    c0.3,0,0.5,0,0.8,0c0.2,0,0.4,0.1,0.6,0.1c0.1,0,0.2,0.1,0.4,0.1l0,0c0.1,0,0.2,0.1,0.3,0.1c0.4,0.2,0.7,0.4,1,0.7l0.2,0.2    l12.9,12.9l17-17l-12.9-12.9l-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2l-0.1-0.1c-0.1-0.1-0.1-0.2-0.2-0.2c0,0,0-0.1-0.1-0.1    c-0.1-0.1-0.1-0.2-0.2-0.3s-0.1-0.2-0.2-0.3l0,0c0-0.1-0.1-0.2-0.1-0.4c-0.1-0.2-0.1-0.4-0.1-0.6c0-0.3-0.1-0.5,0-0.8    c0-0.1,0-0.2,0-0.2C411.1,382.7,411.1,382.6,411.1,382.6z M361.7,391.3c-21.4,0-38.8-17.4-38.8-38.8s17.4-38.8,38.8-38.8    c21.4,0,38.8,17.4,38.8,38.8S383.1,391.3,361.7,391.3z" />
+                                            </g>
+                                        </g>
+                                        <g id="Layer_1_1_">
+                                        </g>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td class="flex-grow-1 text-end overflow-auto min-w-50px" tooltip="Hover Text 1">
+                                <i class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 me-2 cursor-pointer"
+                                    mat-raised-button [ngbTooltip]="'BOQ Qty: ' + (boqItemListData.boq_qty ?? '0') + '\n' +
+                                    'Mr Qty: ' + (boqItemListData.mr_qty ?? '0') + '\n' +
+                                'Inq Qty: ' + (boqItemListData?.boq_item_data?.inq_qty ?? '0') + '\n' +
+                                'PO Qty: ' + (boqItemListData.po ?? '0') + '\n' +
+                                'RO Qty: ' + (boqItemListData.ro ?? '0') + '\n' || '-'"
+                                    aria-tooltip="Button that displays and hides a tooltip triggered by other buttons">
+                                </i>
+                                <ng-container *ngIf="userAccess.is_update">
+                                    <a *ngIf="!isChecked[boqItemListData.id]" ngbTooltip="Edit"
+                                        class="fa fa-edit btn-sm py-4 px-2 cursor-pointer" data-bs-toggle="tooltip"
+                                        data-bs-placement="top" data-bs-trigger="hover" title="Edit"
+                                        (click)="toggleCheckbox(boqItemListData.id,boqItemListData)">
+                                    </a>
+                                    <a *ngIf="isChecked[boqItemListData.id]" ngbTooltip="Cancel"
+                                        class="fa fa-times btn-sm py-4 px-2 cursor-pointer" data-bs-toggle="tooltip"
+                                        data-bs-placement="top" data-bs-trigger="hover" title="Cancel"
+                                        (click)="toggleCheckbox(boqItemListData.id,boqItemListData)">
+                                    </a>
+                                    <a *ngIf="isChecked[boqItemListData.id]" ngbTooltip="Submit"
+                                        class="fa fa-check btn-sm py-4 px-2 cursor-pointer"
+                                        (click)="updateSpecification(boqItemListData)" data-bs-toggle="tooltip"
+                                        data-bs-placement="top" data-bs-trigger="hover" title="submit">
+                                    </a>
+                                </ng-container>
+                            </td>
+                        </tr>
+                    </ng-container>
+
+                </tbody>
+                <tbody class="fw-bold text-gray-600" *ngIf="boq?.results?.length === 0  && clickedItem?.length === 1">
+                    <tr class="odd">
+                        <td valign="top" colspan="7" class="text-center">No matching records found
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mb-5">
+            <app-pagination *ngIf="boq?.results?.length > 0  && clickedItem.length === 1" #pagination
+                [paginationConfig]="paginationConfig"></app-pagination>
+        </div>
+    </div>
+</div>
+
+<app-modal #modalTerms [modalConfig]="modalconfig">
+    <div class="justify-content-start">
+        <label class="fw-bold fs-6">Remark</label>
+        <div class="d-flex remark-container">
+            <a class="text-gray-600 text-hover-primary mb-1 remark-text">
+                {{remarks?.remark}}
+            </a>
+            <a class="text-gray-600 text-hover-primary mb-1" *ngIf="!remarks?.remark">No matching records found</a>
+        </div>
+    </div>
+</app-modal>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <form class="form fv-plugins-bootstrap5 fv-plugins-framework">
+        <ng-container *ngFor="let boqitemData of retreiveBoqData?.boqitems_specifications; let i = index">
+            <div class="row g-9 mb-8">
+                <div class="col-md-6 fv-row fv-plugins-icon-container">
+                    <label *ngIf="i === 0" class="fs-6 fw-semibold mb-2">Key</label>
+                    <div class="form-select form-select-solid select2-hidden-accessible">
+                        {{ boqitemData.product_specification.name }}
+                    </div>
+                </div>
+                <div class="col-md-6 fv-row">
+                    <label *ngIf="i === 0" class="fs-6 fw-semibold mb-2">Value</label>
+                    <div class="form-control form-control-solid">
+                        {{boqitemData.value}}
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <div *ngIf="retreiveBoqData?.boqitems_specifications.length === 0">
+            <div class="fv-row mb-10">
+                No Data found
+            </div>
+        </div>
+    </form>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

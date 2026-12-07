@@ -1,0 +1,307 @@
+<div id="kt_app_content" class="app-content flex-column-fluid">
+    <!--begin::Layout-->
+    <div class="d-flex flex-column ">
+        <!--begin::Card-->
+        <div class="card">
+            <!--begin::Body-->
+
+            <form [formGroup]="poForm">
+                <div class="card-body  px-lg-10 py-5">
+                    <!--begin::Layout-->
+                    <div class="d-flex flex-column flex-xl-row">
+                        <!--begin::Content-->
+                        <div class="flex-lg-row-fluid  mb-10 mb-xl-0">
+                            <!--begin::Invoice 2 content-->
+                            <div class="mt-n1">
+
+                                <div class="border p-lg-2 border-dashed border-gray-300 card-rounded">
+                                    <div class="d-flex justify-content-between flex-column flex-sm-row ">
+                                        <div class="text-sm-start">
+                                            <a class="d-block  ms-sm-auto">
+
+                                                <h4 class="fw-bolder text-gray-800 fs-2qx pe-5">Delivery Order</h4>
+                                            </a>
+                                        </div>
+                                        <div class="border-start-dashed border-start border-gray-300"></div>
+                                        <!--end::Logo-->
+                                        <div class="text-sm-end">
+                                            <!--begin::Logo-->
+
+                                            <!--end::Logo-->
+                                            <!--begin::Text-->
+
+                                            <div class="col-10 d-flex text-sm-end pt-2">
+                                                <!--end::Label-->
+                                                <div class="fw-bold fs-7 text-flex text-gray-600 mb-1 me-4">DO No:
+                                                </div>
+                                                <input type="text" formControlName="delivery_number" class="form-control w-130px form-control-solid text-end" />
+                                            </div>
+
+                                            <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                                validation: 'required',
+                                                message: 'Delivery Number date is required.',
+                                                control: poForm.controls['delivery_number']
+                                        }"></ng-container>
+                                            <div class="col-12 d-flex text-sm-end pt-2">
+                                                <!--end::Label-->
+                                                <div class="fw-bold fs-7 text-flex text-gray-600 mb-1 me-2">DO Date:
+                                                </div>
+                                                <input type="date" formControlName="delivery_date" class="form-control w-130px form-control-solid text-end" />
+
+                                            </div>
+                                            <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                                validation: 'required',
+                                                message: 'Delivery Date date is required.',
+                                                control: poForm.controls['delivery_date']
+                                        }"></ng-container>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!--begin::Wrapper-->
+                                <div class="m-0 py-4">
+                                    <!--begin::Label-->
+                                    <!--end::Label-->
+                                    <div class="row g-5 mb-4">
+                                        <!--end::Col-->
+                                        <div class="col-sm-4">
+                                            <!--end::Label-->
+                                            <div class="fw-semibold fs-7 text-gray-600 mb-1c text-upercase">Bill From:</div>
+                                            <!--end::Label-->
+                                            <div class="fw-semibold fs-7 text-gray-600">
+                                                {{organizations?.name}}
+                                            </div>
+                                            <div class="fw-semibold fs-7 text-gray-600">
+                                                {{organizations?.email}}
+                                            </div>
+                                            <div class="fw-semibold fs-7 text-gray-600">
+                                                {{organizations?.phone_number}}
+                                            </div>
+                                            <div class="fw-semibold fs-7 text-gray-600">
+                                                {{getAddress(organizations?.billing_address_data?.address)}}
+                                            </div>
+                                        </div>
+                                        <!--end::Col-->
+                                        <div class="col-sm-4">
+                                            <!--end::Label-->
+                                            <div class="fw-semibold fs-7 text-gray-600 mb-1 text-upercase">Bill to:</div>
+                                            <!--end::Label-->
+
+                                            <div class="fw-semibold fs-7 text-gray-600">
+                                                {{getAddress(poItem?.customer_details?.business_address_data?.address)}}
+
+                                            </div>
+                                        </div>
+                                        <!--end::Col-->
+                                        <div class="col-sm-4">
+                                            <!--end::Label-->
+                                            <div class="fw-semibold fs-7 text-gray-600 mb-1 text-upercase">Ship to:</div>
+                                            <!--end::Label-->
+
+                                            <div class="fw-semibold fs-7 text-gray-600">
+                                                {{getAddress(poItem?.customer_details?.billing_address_data?.address)}}
+
+                                            </div>
+                                        </div>
+                                        <!--end::Col-->
+                                    </div>
+                                    <!--begin::Row-->
+                                    <div class="row pt-4 mb-4 border p-lg-3 border-dashed border-gray-300 card-rounded">
+                                      <!-- QTN REF/SO REF -->
+                                      <div class="col-sm-2 border-end-dashed border-end border-gray-300">
+                                          <div class="fw-semibold fs-7 text-gray-600 mb-1">QTN REF/SO REF</div>
+                                          <div class="fw-bold fs-6 text-gray-800">{{poItem?.quotation_number}}</div>
+                                      </div>
+
+                                      <!-- PO REF -->
+                                      <div class="col-sm-2 border-end-dashed border-end border-gray-300">
+                                          <div class="fw-semibold fs-7 text-gray-600 mb-1">PO REF</div>
+                                          <div class="fw-bold fs-6 text-gray-800">{{poItem?.purchase_order_number}}</div>
+                                          <div class="fw-bold fs-6 text-gray-800">{{poItem?.purchase_order_date}}</div>
+                                      </div>
+
+                                      <!-- Attachment -->
+                                      <div class="col-sm-2 border-end-dashed border-end border-gray-300">
+                                          <div class="fw-semibold fs-7 text-gray-600 mb-1">ATTACHMENT</div>
+                                          <input type="file" (change)="handleFileUpload($event)" multiple="false" class="form-control form-control-solid text-end w-120px" id="fileUpload">
+                                      </div>
+
+                                      <!-- PROJECT REF -->
+                                      <div class="col-sm-3 border-end-dashed border-end border-gray-300">
+                                          <div class="fw-semibold fs-7 text-gray-600 mb-1">PROJECT REF :</div>
+                                          <div class="fw-bold fs-6 text-gray-800 d-flex align-items-center flex-wrap">
+                                              <span class="pe-2">{{poItem?.project?.name}} ({{poItem?.project?.code}})</span>
+                                          </div>
+                                      </div>
+
+                                      <!-- NOTE -->
+                                      <div class="col-sm-3">
+                                          <div class="fw-semibold fs-7 text-gray-600 mb-1">NOTE</div>
+                                          <div class="fw-bold fs-6 text-gray-800 w-70">
+                                              <input type="text" data-kt-ecommerce-category-filter="search" class="form-control form-control-solid" formControlName="notes" placeholder="Please Enter Note" />
+                                          </div>
+                                      </div>
+                                  </div>
+
+
+
+                                    <!--begin::Row-->
+
+                                    <!--end::Row-->
+
+
+                                    <!--begin::Content-->
+                                    <div class="flex-grow-1">
+                                        <!--begin::Table-->
+                                        <div class="table-responsive border-bottom mb-1" formArrayName="delivery_order_item">
+                                            <table class="table mb-3">
+                                                <thead>
+                                                    <tr class="border-bottom fs-6 fw-bold text-muted">
+
+                                                        <th class="w-30px text-start pb-2">SR NO.</th>
+                                                        <th class="w-100px text-start pb-2">SKU/PART No.</th>
+                                                        <th class="min-w-250px text-start pb-2">PRODUCT NAME</th>
+                                                        <th class="w-30px text-start pb-2">PO QTY</th>
+                                                        <th class="w-30px text-start pb-2">PENDING QTY</th>
+                                                        <th class="w-30px text-start pb-2">DO QTY</th>
+                                                        <th class="w-30px text-start pb-2">REMARK</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody *ngFor="let product of productsArray?.controls; let i = index">
+                                                    <tr class="fw-bold text-dark  fs-6" [formGroupName]="i">
+
+                                                        <td class="pt-3 ">{{i + 1}}</td>
+
+                                                        <td class="pt-3 text-start text-dark fw-bold text-hover-primary">{{ productsArray!.controls[i].get('part_no')?.value }}</td>
+
+                                                        <td class="d-grid align-items-center pt-3">
+                                                          <!-- Product Name with Tooltip and Truncation -->
+                                                          <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6"
+                                                             [ngbTooltip]="productsArray!.controls[i].get('product_name')?.value"
+                                                             [innerHTML]="(productsArray!.controls[i].get('product_name')?.value?.length ?? 0) > 30 ?
+                                                                          (productsArray!.controls[i].get('product_name')?.value.substring(0, 30) + '...') :
+                                                                          (productsArray!.controls[i].get('product_name')?.value ?? '-')">
+                                                          </a>
+
+                                                          <!-- Product Description with Tooltip and Truncation -->
+                                                          <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                                                [ngbTooltip]="productsArray!.controls[i].get('product_description')?.value | stripHtml"
+                                                                [innerHTML]="(productsArray!.controls[i].get('product_description')?.value?.length ?? 0) > 30 ?
+                                                                             (productsArray!.controls[i].get('product_description')?.value.substring(0, 30) + '...') :
+                                                                             (productsArray!.controls[i].get('product_description')?.value ?? '-')">
+                                                          </span>
+                                                      </td>
+
+                                                        <td class="pt-3 text-start">
+                                                            <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ productsArray!.controls[i].get('purchase_order_qty')?.value }}</a>
+                                                            <span class="text-muted fw-semibold text-muted d-block fs-7" [ngbTooltip]="productsArray!.controls[i].get('uom')?.value" [innerHTML]="productsArray!.controls[i].get('uom')?.value"></span>
+                                                        </td>
+                                                        <td class="pt-3 text-start">
+                                                            <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ productsArray!.controls[i].get('remaining_qty')?.value}}</a>
+                                                        </td>
+                                                        <td class="pt-3 text-start">
+                                                            <input type="text" formControlName="delivery_order_qty" class="form-control form-control-solid text-start w-70px" [ngClass]="{'invalid': isInvalid('delivery_order_qty', i)}" (input)="checkDoQty($event, i)" />
+                                                        </td>
+                                                        <td class="pt-3 text-center w-150px" ><input type="text" formControlName="remark" class="form-control form-control-solid text-end" />
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!--end::Table-->
+
+                                        <!--begin::Container-->
+                                        <div class="d-flex justify-content-between">
+                                            <!--begin::Section-->
+                                            <div class="col-8">
+                                                <div class="fs-6 fw-semibold mt-2 mb-3">Terms & Condition
+                                                </div>
+                                                <textarea name="notes" formControlName="terms" class="form-control form-control-solid" rows="3">
+                                            </textarea>
+                                            </div>
+                                            <!-- <div class="col-3 pt-6">
+                                                <div class="fs-6 fw-semibold mt-2 mb-3">Attachement
+                                                </div>
+                                                <input type="file" (change)="handleFileUpload($event)" formControlName="attachement" multiple="false" class="form-control w-250px form-control-solid text-end" id="fileUpload">
+                                            </div> -->
+
+                                            <!--end::Section-->
+                                        </div>
+                                        <!--end::Container-->
+                                    </div>
+                                    <!--end::Content-->
+                                </div>
+                                <div class="border p-lg-3 border-dashed border-gray-300 card-rounded">
+                                    <div class="row d-flex">
+                                        <div class="text-sm-start col-6">
+                                            <!--begin::Logo-->
+                                            <div class="col-12 text-sm-start pt-2">
+                                                <!--end::Label-->
+                                                <div class="fw-semibold fs-7 text-gray-600 mb-1">Authorised Signature
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <!--end::Logo-->
+                                        <div class="text-sm-start col-6 border-start-dashed border-start border-gray-300">
+                                            <div class="col-12 text-sm-start pt-2">
+                                                <!--end::Label-->
+                                                <div class="fw-semibold fs-7 text-gray-600 mb-1">Name: </div>
+
+                                            </div>
+                                            <div class="col-12 text-sm-start pt-2">
+                                                <!--end::Label-->
+                                                <div class="fw-semibold fs-7 text-gray-600 mb-1">Designation: </div>
+
+                                            </div>
+                                            <div class="col-12 d-flex text-sm-start pt-2">
+                                                <div class="row d-flex w-100">
+                                                    <div class="fw-semibold col-6 fs-7 text-gray-600 mb-1">Signature:
+                                                    </div>
+
+                                                    <div class="fw-semibold col-6 fs-7 text-gray-600 mb-1">Mob No:</div>
+                                                </div>
+                                            </div>
+                                            <!--end::Text-->
+                                        </div>
+                                    </div>
+                                </div>
+                                <!--end::Wrapper-->
+                            </div>
+                            <!--end::Invoice 2 content-->
+                        </div>
+                        <!--end::Content-->
+
+
+                        <!--end::Sidebar-->
+                    </div>
+                    <!--end::Layout-->
+                </div>
+            </form>
+            <div class="row border-top d-flex align-items-center px-3">
+                <div class="col-6 p-lg-3">
+                    <button type="button" class="btn btn-secondary" routerLink="/purchase-Orders">
+                        <ng-container>Cancel</ng-container>
+                    </button>
+                </div>
+                <div class="col-6 p-lg-3 d-flex justify-content-end">
+                    <!-- <button type="button" class="btn btn-warning me-3" (click)="saveSettings('draft')">Draft
+                    </button> -->
+                    <button type="button" class="btn btn-primary" (click)="saveSettings()">Send DO
+                    </button>
+                </div>
+            </div>
+            <!--end::Body-->
+        </div>
+    </div>
+</div>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

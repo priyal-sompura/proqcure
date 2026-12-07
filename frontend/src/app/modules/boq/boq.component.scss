@@ -1,0 +1,41 @@
+.pl-0 {
+    padding-left: 0 !important;
+}
+
+.line2 {
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.background-none {
+    background: none;
+}
+
+.border-none {
+    border: none;
+}
+
+.tooltip-inner {
+    white-space:nowrap;
+    max-width:none;
+}
+
+.dark-icon {
+    color: #223870;
+}
+
+.text-nowrap{
+white-space: nowrap !important;
+}
+
+.remark-container {
+    flex-direction: column;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.remark-text {
+    display: inline-block;
+    word-break: break-word;
+    max-width: 100%;
+}

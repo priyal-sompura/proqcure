@@ -1,0 +1,236 @@
+<div class="card-header border-0 pt-5">
+    <h3 class="card-title align-items-start flex-column">
+        <span class="card-label fw-bolder fs-3 mb-1">Work Address</span>
+        <span class="text-muted mt-1 fw-bold fs-7">Total: {{ workAddresses?.count }}</span>
+    </h3>
+    <div class="d-flex align-items-center">
+      <app-search [name]="'WorkAddress'" (buttonClicked)="search($event)"></app-search>
+        <div *ngIf="userAccess.is_create" class="card-toolbar">
+            <a class="btn btn-sm btn-primary me-3 cursor-pointer" (click)="openModal()">
+                Create
+            </a>
+        </div>
+    </div>
+</div>
+<div class="card-body py-4">
+    <div class="table-responsive custom-table-responsive">
+        <table class="table align-middle gs-0 gy-4">
+            <thead>
+                <tr class="fw-bolder text-muted p-2 bg-light" style="text-transform: uppercase;">
+                    <th class="min-w-125px px-3 rounded-start" >
+                        <span class="cursor-pointer" (click)="sortWorkAddress('title')"> Name
+                        <i class="bi cursor-pointer"  [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-200px text-center">City</th>
+                    <th class="min-w-200px text-center">Country</th>
+                    <th class="text-center min-w-100px rounded-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody *ngIf="workAddresses?.results?.length > 0">
+                <tr *ngFor="let workAddress of workAddresses?.results | paginate: { itemsPerPage: limit, currentPage: page, totalItems: workAddresses?.count }">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="symbol symbol-50px me-6">
+                            </div>
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{workAddress.title}}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="min-w-125px text-center">
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ workAddress?.address?.city}}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="min-w-125px text-center">
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ workAddress?.address?.country}}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td *ngIf="userAccess.is_read" class="text-center">
+                        <a (click)="openModal(workAddress, true)" class="
+                            fa fa-eye btn-sm px-1 py-7 me-2 cursor-pointer"
+                            ngbTooltip="View WorkAddress">
+
+                        </a>
+                        <a *ngIf="userAccess.is_update" (click)="openModal(workAddress)" class="
+                            fa fa-edit fs-7 btn-active-color-primary py-7 btn-sm px-1 me-2 cursor-pointer"
+                            ngbTooltip="Update WorkAddress">
+                        </a>
+                        <a *ngIf="userAccess.is_delete" (click)="delete(workAddress.title,workAddress.id)" class="
+                            fa fa-trash text-danger btn-sm py-7 px-1 cursor-pointer"
+                            ngbTooltip="Delete WorkAddress">
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody class="fw-bold text-gray-600" *ngIf="workAddresses?.results?.length == 0">
+                <tr class="odd">
+                    <td valign="top" colspan="7" class="dataTables_empty text-center">No matching records found</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <app-pagination *ngIf="workAddresses?.results?.length > 0" #pagination [paginationConfig]="paginationConfig"></app-pagination>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <div id="kt_app_content" class="app-content flex-column-fluid">
+        <div id="kt_app_content_container" class="app-container container-xxl">
+            <div class="card-body">
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="kt_ecommerce_settings_general" role="tabpanel">
+                        <form id="kt_ecommerce_settings_general_form" [formGroup]="workAddressForm">
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Title</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+                                    <input type="text" class="form-control form-control-solid" formControlName="title" value="" [readonly]="isView" />
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Title is required',
+                                        control: workAddressForm.controls['title']
+                                    }"></ng-container>
+                                    <div *ngIf="loginFormError?.detail" class="alert-text text-danger font-weight-bold">
+                                        {{ loginFormError?.detail }}
+                                    </div>
+                                    <div *ngIf="loginFormError?.non_field_errors" class="alert-text text-danger font-weight-bold">
+                                        <ng-container *ngIf="loginFormError?.non_field_errors == 'The fields organization, title must make a unique set.'">
+                                            Work address with this title already exist!
+                                        </ng-container>
+                                        <ng-container *ngIf="loginFormError?.non_field_errors != 'The fields organization, title must make a unique set.'">
+                                            {{ loginFormError?.non_field_errors[0] }}
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </div>
+                            <ng-container [formGroup]="addressForm">
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">
+                                            <span class="required">Country</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control form-control-solid" formControlName="country" value="" [readonly]="isView" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Country is required',
+                                            control: workAddressForm.controls['address'].get('country')
+                                        }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">
+                                            <span class="required">State</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control form-control-solid" formControlName="state" value="" [readonly]="isView" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'State is required',
+                                            control: workAddressForm.controls['address'].get('state')
+                                        }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">
+                                            <span class="required">City</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control form-control-solid" formControlName="city" value="" [readonly]="isView" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'City is required',
+                                            control: workAddressForm.controls['address'].get('city')
+                                        }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">
+                                            <span class="required">Postal Code</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" [maxlength]="6" [minlength]="6" pattern="[0-9]{6}" class="form-control form-control-lg form-control-solid" placeholder="Postal Code" name="postal_code" formControlName="postal_code" />
+                                        <div *ngIf=" addressForm.get('postal_code')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">Please enter a valid 6-digit Zipcode.</div>
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Postal Code is required',
+                                            control: workAddressForm.controls['address'].get('postal_code')
+                                        }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">
+                                            <span class="required">Address Line 1</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control form-control-solid" formControlName="address_line_1" value="" [readonly]="isView" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Address line 1 is required',
+                                            control: workAddressForm.controls['address'].get('address_line_1')
+                                        }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">
+                                            <span class="required">Address Line 2</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control form-control-solid" formControlName="address_line_2" value="" [readonly]="isView" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                                validation: 'required',
+                                                message: 'Address line 2 is required',
+                                                control: workAddressForm.controls['address'].get('address_line_2')
+                                            }"></ng-container>
+
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

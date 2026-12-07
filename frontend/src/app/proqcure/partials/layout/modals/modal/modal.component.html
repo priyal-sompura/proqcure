@@ -1,0 +1,36 @@
+<ng-template #modal>
+  <div class="modal-content">
+    <div class="modal-header">
+      <!--begin::Modal title-->
+      <h2 *ngIf="!modalConfig!.modalDesc">{{ modalConfig.modalTitle }}</h2>
+      <div *ngIf="modalConfig!.modalDesc">
+        <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ modalConfig!.modalTitle }}</a>
+        <span class="text-muted fw-semibold text-muted d-block fs-7">{{modalConfig!.modalDesc}}</span>
+      </div>
+      <!--end::Modal title-->
+
+      <h2 *ngIf="modalConfig!.modalTitleTwo">{{ modalConfig!.modalTitleTwo }}</h2>
+      <!--begin::Close-->
+      <div class="btn btn-sm btn-icon btn-active-color-primary" (click)="close()">
+        <app-keenicon name="cross" class="fs-1"></app-keenicon>
+        <!--end::Svg Icon-->
+      </div>
+      <!--end::Close-->
+    </div>
+    <div class="modal-body" [ngClass]="modalConfig!.modalBodyClass ? 'pt-0' : ''">
+      <ng-content></ng-content>
+    </div>
+    <div class="modal-footer justify-content-between">
+      <button type="button" class="btn btn-outline-secondary" (click)="close()"
+        *ngIf="modalConfig.hideCloseButton === undefined || !modalConfig.hideCloseButton()"
+        [disabled]="modalConfig.disableCloseButton !== undefined && modalConfig.disableCloseButton()">
+        {{ modalConfig.closeButtonLabel }}
+      </button>
+      <button type="button" class="btn btn-outline-primary" (click)="dismiss()"
+        *ngIf="modalConfig.hideDismissButton === undefined || !modalConfig.hideDismissButton()"
+        [disabled]="modalConfig.disableDismissButton !== undefined && modalConfig.disableDismissButton()">
+        {{ modalConfig.dismissButtonLabel }}
+      </button>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,41 @@
+# Local development stack: MySQL + Redis + Django API (with Celery and nginx inside the container).
+# Usage:
+#   cp backend/.env.example backend/.env
+#   docker compose up --build
+# API is then available at http://localhost:8000/api
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${RDS_DB_NAME:-proqcure}
+      MYSQL_USER: ${RDS_USERNAME:-proqcure}
+      MYSQL_PASSWORD: ${RDS_PASSWORD:-proqcure}
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    ports:
+      - "8000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  mysql_data:

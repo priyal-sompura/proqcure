@@ -1,0 +1,134 @@
+<div class="pb-10 pb-lg-12">
+    <h2 class="fw-bolder text-dark">Business Details</h2>
+    <div class="text-gray-400 fw-bold fs-6">
+    </div>
+</div>
+
+<div [formGroup]="form">
+
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="form-label required">Business Structure</label>
+            <select2 [overlay]="overlay" formControlName="business_structure" class="form-control form-control-solid" [data]="newBusiness" id="selec2-2"></select2>
+            <div *ngIf="form.get('business_structure')?.hasError('required') && form.get('business_structure')?.touched" class="fv-plugins-message-container invalid-feedback">
+                Business Structure is required
+            </div>
+        </div>
+        <div class="col-md-6 flex-column mb-5 fv-row">
+            <label class="form-label required">Industry</label>
+            <select2 [overlay]="overlay" formControlName="industry" class="form-control form-control-solid" [data]="newIndustries" id="selec2-2"></select2>
+            <div *ngIf="form.get('industry')?.hasError('required') && form.get('industry')?.touched" class="fv-plugins-message-container invalid-feedback">
+                industry is required
+            </div>
+        </div>
+    </div>
+</div>
+
+<div _ngcontent-uud-c248="" class="card-title">
+    <h2 _ngcontent-uud-c248="">Add Documents</h2>
+</div>
+<form [formGroup]="identificationform">
+    <ng-container formArrayName="component">
+        <ng-container *ngFor="let item of identificationArray?.controls; let j = index">
+            <ng-container [formGroupName]="j">
+                <div class="row align-items-end mb-5">
+
+                    <div class="col-md-4 fv-row">
+                        <label class="d-flex align-items-center fs-6 fw-bold form-label mb-2"><span
+                class="required">Identification Name</span></label>
+                        <input type="text" class="form-control form-control-lg form-control-solid" name="name" formControlName="identification_name" placeholder="" value="" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+      validation: 'required',
+      message: 'Identification Name is required',
+      control: identificationArray!.controls[j].get('identification_name')
+    }"></ng-container>
+                    </div>
+                    <div class="col-md-4 fv-row">
+                        <label class="fs-5 fw-semibold mb-2">Expiry Date </label>
+
+                        <input type="date" (input)="LimitYearHandler($event)" class="form-control form-control-solid" formControlName="identification_expiry" />
+                        <div *ngIf="
+        item.get('identification_expiry')?.hasError('required') &&
+        item.get('identification_expiry')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+                            Expiry Date is required
+                        </div>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'invalidDate',
+                            message: 'Expiry Date can not be past',
+                            control: identificationArray!.controls[j].get('identification_expiry')
+                          }"></ng-container>
+                    </div>
+                    <!--begin::Card-->
+                    <div class="col-md-3 pt-3 fv-row">
+                        <!--begin::Card-->
+                        <div class="card h-100px w-150px flex-center bg-light-primary border-primary border border-dashed p-8" (click)="fileInput.click()">
+                            <!--begin::Image-->
+                            <img src="assets/media/svg/files/upload.svg" class="mb-1" alt="" />
+                            <!--end::Image-->
+                            <!--begin::Link-->
+                            <a class="text-hover-primary fs-7 fw-bold mb-2 cursor-pointer">File Upload</a>
+                            <!--end::Link-->
+                            <!--end::Description-->
+
+                            <!--end::Card-->
+                        </div>
+                        <input type="file" enctype="multipart/form-data" #fileInput hidden (change)="handleFileUpload($event,j)">
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+          validation: 'required',
+          message: 'Expiry Date is required',
+          control: identificationArray!.controls[j].get('identification_file')
+        }"></ng-container>
+                    </div>
+                    <!--end::Card-->
+                    <div class="col-md-1 fv-row d-flex justify-content-end pt-3" *ngIf="identificationArray!.controls!.length >= 2 ">
+                        <button title="button add" type="button" data-repeater-delete="" (click)="removeidentification(j)" class="btn btn-sm btn-icon btn-light-danger top-0 end-0">
+              <!-- class="btn btn-sm btn-icon btn-light-danger position-absolute top-0 end-0 me-7" -->
+              <!--begin::Svg Icon | path: icons/duotune/arrows/arr088.svg-->
+              <span class="svg-icon svg-icon-1">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect opacity="0.5" x="7.05025" y="15.5356" width="12" height="2" rx="1"
+                    transform="rotate(-45 7.05025 15.5356)" fill="currentColor" />
+                  <rect x="8.46447" y="7.05029" width="12" height="2" rx="1" transform="rotate(45 8.46447 7.05029)"
+                    fill="currentColor" />
+                </svg>
+              </span>
+              <!--end::Svg Icon-->
+            </button>
+                    </div>
+                    <div class="separator separator-dashed mt-5 mb-2"></div>
+
+                </div>
+            </ng-container>
+        </ng-container>
+    </ng-container>
+    <div class="col-12">
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <button type="button" class="btn btn-light-primary" (click)="addidentification()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_permission">
+        <!--begin::Svg Icon | path: icons/duotune/general/gen035.svg-->
+        <span class="svg-icon svg-icon-3">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect opacity="0.3" x="2" y="2" width="20" height="20" rx="5" fill="currentColor" />
+            <rect x="10.8891" y="17.8033" width="12" height="2" rx="1" transform="rotate(-90 10.8891 17.8033)"
+              fill="currentColor" />
+            <rect x="6.01041" y="10.9247" width="12" height="2" rx="1" fill="currentColor" />
+          </svg>
+        </span>
+        <!--end::Svg Icon-->Add Document</button>
+            <!--end::Button-->
+        </div>
+    </div>
+
+</form>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+        {{ message }}
+      </span>
+        </div>
+    </ng-container>
+</ng-template>

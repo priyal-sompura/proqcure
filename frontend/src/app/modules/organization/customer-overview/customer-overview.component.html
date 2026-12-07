@@ -1,0 +1,295 @@
+<div class="card mb-5 mb-xl-10" id="kt_profile_details_view" *ngIf="!edit">
+    <div class="card-header">
+        <div class="card-title m-0">
+            <h3 class="fw-bolder m-0">Profile Details</h3>
+        </div>
+        <a *ngIf="userAccess?.is_update" class="btn btn-primary align-self-center cursor-pointer" (click)="formEdit()">
+            Edit Profile
+        </a>
+    </div>
+
+    <div class="card-body p-9">
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">Organization Name</label>
+            <div class="col-lg-8">
+                <span class="fw-bolder fs-6 text-dark">{{organizations?.name}}</span>
+            </div>
+        </div>
+
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">Industry</label>
+            <div class="col-lg-8 fv-row">
+                <span class="fw-bold fs-6">{{ industry }}</span>
+            </div>
+        </div>
+
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">
+                Email Address
+            </label>
+            <div class="col-lg-8 d-flex align-items-center">
+                <span class="fw-bolder fs-6 me-2">{{organizations?.email}}</span>
+                <span class="badge badge-success">Verified</span>
+            </div>
+        </div>
+
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">In Proqcure Mart</label>
+            <div class="col-lg-8">
+                <a class="fw-bold fs-6 text-dark">
+                    {{organizations?.show_products_in_proqcure_mart ? 'Yes' : 'No'}}
+                </a>
+            </div>
+        </div>
+
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">Customer</label>
+            <div class="col-lg-8">
+                <a class="fw-bold fs-6 text-dark">
+                    {{ organizations?.type === 1 ? "Yes" : "No"}}
+                </a>
+            </div>
+        </div>
+
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">Supplier</label>
+            <div class="col-lg-8">
+                <a class="fw-bold fs-6 text-dark">
+                    {{organizations?.type === 2 ? 'Yes' : 'No'}}
+                </a>
+            </div>
+        </div>
+
+        <div class="row mb-7">
+            <label class="col-lg-4 fw-bold text-muted">Organization Code</label>
+            <div class="col-lg-8">
+                <span class="fw-bolder fs-6 text-dark">{{organizations?.code}}</span>
+            </div>
+        </div>
+
+        <div class="row mb-10">
+            <label class="col-lg-4 fw-bold text-muted">Description</label>
+            <div class="col-lg-8">
+                <span class="fw-bold fs-6">{{organizations?.description}}</span>
+            </div>
+        </div>
+
+        <div class="row mb-10">
+            <label class="col-lg-4 fw-bold text-muted">Currency</label>
+            <div class="col-lg-8">
+                <span class="fw-bold fs-6">{{organizations?.currency_name}}</span>
+            </div>
+        </div>
+        <div class="row mb-10">
+            <label class="col-lg-4 fw-bold text-muted">Billing Address</label>
+            <div class="col-lg-8">
+                <span class="fw-bold fs-6">{{getAddress(organizations?.billing_address_data?.address)}}</span>
+            </div>
+        </div>
+        <div class="row mb-10">
+            <label class="col-lg-4 fw-bold text-muted">Business Address</label>
+            <div class="col-lg-8">
+                <span class="fw-bold fs-6"> {{getAddress(organizations?.business_address_data?.address)}}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="kt_account_profile_details" class=" card mb-5 mb-xl-10 collapse show" *ngIf="edit">
+    <form novalidate="" class="form" [formGroup]="orgForm">
+        <div class="card-body border-top p-9">
+            <div class="row mb-6">
+                <label class="col-lg-4 col-form-label fw-bold fs-6">Logo</label>
+                <div class="col-lg-8">
+                    <div class="image-input image-input-outline" data-kt-image-input="true"
+                        [style.background-image]="'url(./assets/media/avatars/blank.png)'">
+                        <div class="image-input-wrapper w-125px h-125px" [style.background-image]="avatarImage"></div>
+                        <label class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow"
+                            data-kt-image-input-action="change" data-bs-toggle="tooltip" title="Change avatar">
+                            <i class="bi bi-pencil-fill fs-7"></i>
+                            <!--begin::Inputs-->
+                            <input type="file" name="logo" enctype="multipart/form-data"
+                                (change)="onFileChange($event)" />
+                            <input type="hidden" name="avatar_remove" />
+                            <!--end::Inputs-->
+                        </label>
+                        <!--end::Label-->
+                        <!--begin::Cancel-->
+                        <span class="btn btn-icon btn-circle btn-active-color-secondry w-25px h-25px bg-body shadow"
+                            data-kt-image-input-action="cancel" data-bs-toggle="tooltip" title="Cancel avatar">
+                            <i class="bi bi-x fs-2"></i>
+                        </span>
+                        <!--end::Cancel-->
+                        <!--begin::Remove-->
+                        <span class="btn btn-icon btn-circle btn-active-color-secondry w-25px h-25px bg-body shadow"
+                            data-kt-image-input-action="remove" data-bs-toggle="tooltip" title="Remove avatar"
+                            (click)="removeAvatar()">
+                            <i class="bi bi-x fs-2"></i>
+                        </span>
+                        <!--end::Remove-->
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-6">
+              <label class="col-lg-4 col-form-label required fw-bold fs-6">Organization Name</label>
+              <div class="col-lg-8">
+                  <div class="row">
+                      <div class="col-lg-6 fv-row">
+                          <input type="text" class="
+                              form-control form-control-lg form-control-solid
+                              mb-3 mb-lg-0
+                          " placeholder="Organization name" formControlName="name" readonly />
+                          <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                              validation: 'required',
+                              message: 'Name is required',
+                              control: orgForm.controls['name']
+                              }"></ng-container>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <!-- <div class="row mb-6">
+                <label class="col-lg-4 col-form-label required fw-bold fs-6">Industry</label>
+                <div class="col-lg-8 fv-row">
+                    <select2 [overlay]="overlay" formControlName="industry" class="form-control form-control-solid"
+                        [data]="newIndustries" id="selec2-2"></select2>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'required',
+                message: 'Industry is required',
+                control: orgForm.controls['industry']
+                }"></ng-container>
+                </div>
+            </div> -->
+
+            <div class="row mb-6">
+                <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Email Address</span></label>
+                <div class="col-lg-8 fv-row">
+                    <input type="text" class="form-control form-control-lg form-control-solid"
+                        placeholder="Email Address" formControlName="email" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'EMAIL is required',
+                    control: orgForm.controls['email']
+                    }"></ng-container>
+                </div>
+            </div>
+
+            <div class="row mb-6">
+                <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Industry</span></label>
+                <div class="col-lg-8 fv-row">
+                    <select2 [overlay]="overlay" formControlName="industry"
+                        class="form-control form-control-lg form-control-solid" [data]="newIndustries" id="selec2-2">
+                    </select2>
+                </div>
+              </div>
+           <div class="row mb-6">
+              <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Organization Code</span></label>
+                   <div class="col-lg-8 fv-row">
+                  <input type="text" class="form-control form-control-lg form-control-solid"
+                      placeholder="Company Code" formControlName="code" readonly />
+                  <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                      validation: 'required',
+                      message: 'Code is required',
+                      control: orgForm.controls['code']
+                      }"></ng-container>
+              </div>
+          </div>
+          <div class="row mb-6">
+            <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Description</span></label>
+            <div class="col-lg-8 fv-row">
+              <textarea #myDescriptionInput type="text" class="form-control form-control-lg form-control-solid" rows="4"
+                placeholder="Description" formControlName="description" [maxlength]="maxDescriptionChars"></textarea>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'required',
+                  message: 'Description is required',
+                  control: orgForm.controls['description']
+                }"></ng-container>
+              <div class="d-flex justify-content-end">
+                <div class="nopadding clrlbl">({{myDescriptionInput.value.length}} / {{maxDescriptionChars}})</div>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-6">
+            <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Currency</span></label>
+            <div class="col-lg-8 fv-row">
+                <ng-container *ngIf="isEditMode; else editableCurrency">
+                    <input type="text" class="form-control form-control-lg form-control-solid"
+                        [value]="selectedCurrencyName" readonly />
+                </ng-container>
+                <ng-template #editableCurrency>
+                    <select2 [overlay]="overlay" formControlName="currency"
+                        class="form-control form-control-lg form-control-solid" [data]="newCurrency"
+                        id="selec2-2">
+                    </select2>
+                </ng-template>
+                </div>
+        </div>
+            <div class="row mb-6">
+                <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Billing
+                        Address</span></label>
+                <div class="col-lg-8 fv-row">
+                    <select2 [overlay]="overlay" formControlName="billing_address"
+                        class="form-control form-control-solid" [data]="newWorkadress" id="selec2-2"></select2>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'required',
+                message: 'Billing Address is required',
+                control: orgForm.controls['billing_address']
+                }"></ng-container>
+                </div>
+            </div>
+            <div class="row mb-6">
+                <label class="col-lg-4 col-form-label fw-bold fs-6"><span class="required">Business
+                        Address</span></label>
+                <div class="col-lg-8 fv-row">
+                    <select2 [overlay]="overlay" formControlName="business_address"
+                        class="form-control form-control-solid" [data]="newWorkadress" id="selec2-2"></select2>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'required',
+                message: 'Business Address is required',
+                control: orgForm.controls['business_address']
+                }"></ng-container>
+                </div>
+            </div>
+            <div class="row w-100">
+                <div class="card-footer d-flex py-6 px-9 w-50">
+                    <button type="button" class="btn btn-secondary" (click)="Cancel()">
+                        <ng-container>Cancel</ng-container>
+                    </button>
+                </div>
+                <!-- <div class="card-footer d-flex justify-content-end py-6 px-9 w-50">
+                    <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="saveSettings()">
+                        <ng-container *ngIf="!isLoading">Save Changes</ng-container>
+                        <ng-container *ngIf="isLoading">
+                            <span clas="indicator-progress" [style.display]="'block'">
+                                Please wait...{{ " " }}
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </ng-container>
+                    </button>
+                </div> -->
+                <div class="card-footer d-flex justify-content-end py-6 px-9 w-50">
+                    <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="saveSettings()">
+                        <ng-container *ngIf="!isLoading">Save Changes</ng-container>
+                        <ng-container *ngIf="isLoading">
+                            <span class="indicator-progress" [style.display]="'block'">
+                                Please wait...{{ " " }}
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </ng-container>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

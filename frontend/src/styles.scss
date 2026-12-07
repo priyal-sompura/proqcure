@@ -1,0 +1,152 @@
+/* You can add global styles to this file, and also import other style files */
+@import "./assets/sass/style.scss";
+// Replace above style with this css file to enable RTL styles
+// @import "./assets/css/style.rtl";
+@import './assets/sass/plugins.scss';
+// @import "./assets/css/style.rtl.css";
+@import "./assets/sass/style.angular.scss";
+
+// Keenicons - High quality and pixel perfect font icons available in 3 styles, duotone, outline and solid for Proqcure elements
+@import "./assets/plugins/keenicons/duotone/style.css";
+@import "./assets/plugins/keenicons/outline/style.css";
+@import "./assets/plugins/keenicons/solid/style.css";
+
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+body {
+    margin-top: constant(safe-area-inset-top);
+    margin-top: env(safe-area-inset-top);
+    margin-bottom: calc(4px + env(safe-area-inset-top));
+}
+
+#kt_app_sidebar {
+    margin-top: constant(safe-area-inset-top);
+    margin-top: env(safe-area-inset-top);
+    margin-bottom: calc(4px + env(safe-area-inset-top));
+}
+
+.float-right {
+    float: right;
+}
+
+span[role="alert"] {
+    color: red;
+}
+
+.text-blue {
+    color: #171940 !important;
+}
+
+#td-none td {
+    padding-top: 0px !important;
+    padding-bottom: 0px !important;
+}
+
+.custom-user-image {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    font-size: 25px;
+    color: #fff;
+    text-align: center;
+    line-height: 150px;
+    margin: 20px 0;
+}
+
+.custom-table-responsive {
+    min-height: 500px;
+}
+
+input[type=number] {
+    -moz-appearance: textfield !important;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+}
+
+.cur-ptr {
+    cursor: pointer;
+}
+
+body,
+.app-default {
+    background-color: #F5F8FA;
+}
+
+.app-header {
+    transition: none;
+    display: flex;
+    align-items: stretch;
+    background-color: white;
+    box-shadow: var(--bs-app-header-base-box-shadow);
+    border-bottom: var(--bs-app-header-base-border-bottom);
+
+}
+
+.type-active {
+    background-color: var(--bs-primary);
+    color: white;
+}
+
+.password-image {
+    max-height: 200px !important;
+}
+
+.icon-color {
+    color: #121212c4;
+    font-size: 15px;
+}
+
+.country-code {
+    display: block;
+    width: 50%;
+    padding: 0.775rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--bs-gray-700);
+    appearance: none;
+    background-color: var(--bs-body-bg);
+    background-clip: padding-box;
+    border: 1px solid var(--bs-gray-300);
+    border-radius: 0.475rem;
+}
+
+.custom-select {
+    display: block;
+    width: 20%;
+    padding: 0.775rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--bs-gray-700);
+    appearance: none;
+    background-color: var(--bs-body-bg);
+    background-clip: padding-box;
+}
+
+.form-control-solid-custom {
+    border-color: var(--bs-gray-100);
+    color: var(--bs-gray-700);
+    transition: color 0.2s ease;
+}
+
+.custom-margin-right {
+    margin-right: 1rem;
+}
+
+.custom-margin-bottom {
+    margin-bottom: 1rem;
+}
+
+.nav-group-outline-custom {
+    background-color: transparent;
+    border: 2px solid var(--bs-border-color);
+}
+
+.w-100-custom {
+    width: 100% !important;
+}

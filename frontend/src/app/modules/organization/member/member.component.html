@@ -1,0 +1,502 @@
+<div class="card-header d-flex flex-wrap flex-stack border-0 pt-5">
+    <h3 class="card-title align-items-start flex-column">
+        <span class="card-label fw-bolder fs-3 mb-1">Members</span>
+    </h3>
+    <div class="d-flex">
+        <div class="m-0 me-4">
+            <a class="btn btn-sm btn-flex fw-bold btn-color-gray-700 btn-active-color-primary"
+                [ngClass]="{'btn-primary text-white': filtercolor, 'bg-body': !filtercolor}" (click)="openFilter()"
+                data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
+                <span [inlineSVG]="'./assets/media/icons/duotune/general/gen031.svg'"
+                    class="svg-icon svg-icon-6 svg-icon-muted me-1"
+                    [ngClass]="{'text-white': filtercolor, 'bg-body': !filtercolor}"></span>
+                Filter
+            </a>
+            <app-filter-modal #filterModal [modalConfig]="filter">
+                <form class="form w-100" [formGroup]="filterForm" novalidate="novalidate">
+                    <div class="fv-row mb-10">
+                        <div class="row">
+                            <div class="card-flush col-4 h-lg-50">
+                                <div class="card-header pt-5">
+                                    <h3 class="card-title text-gray-800 fw-bold">External Filter</h3>
+                                </div>
+                                <div class="card-body pt-5">
+                                    <div *ngFor="let list of Filter">
+                                        <div class="d-flex flex-stack">
+                                            <a class="text-dark fw-semibold fs-6 me-2"
+                                                [ngClass]="{'text-primary': list === selectedFilter, 'text-dark': list !== selectedFilter}">{{list.name}}</a>
+                                            <button type="button" (click)="updateFilter(list)"
+                                                class="btn btn-icon btn-sm h-auto btn-color-gray-400 btn-active-color-primary justify-content-end">
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg">
+                                                        <path opacity="0.3"
+                                                            d="M4.7 17.3V7.7C4.7 6.59543 5.59543 5.7 6.7 5.7H9.8C10.2694 5.7 10.65 5.31944 10.65 4.85C10.65 4.38056 10.2694 4 9.8 4H5C3.89543 4 3 4.89543 3 6V19C3 20.1046 3.89543 21 5 21H18C19.1046 21 20 20.1046 20 19V14.2C20 13.7306 19.6194 13.35 19.15 13.35C18.6806 13.35 18.3 13.7306 18.3 14.2V17.3C18.3 18.4046 17.4046 19.3 16.3 19.3H6.7C5.59543 19.3 4.7 18.4046 4.7 17.3Z"
+                                                            fill="currentColor" />
+                                                        <rect x="21.9497" y="3.46448" width="13" height="2" rx="1"
+                                                            transform="rotate(135 21.9497 3.46448)"
+                                                            fill="currentColor" />
+                                                        <path
+                                                            d="M19.8284 4.97161L19.8284 9.93937C19.8284 10.5252 20.3033 11 20.8891 11C21.4749 11 21.9497 10.5252 21.9497 9.93937L21.9497 3.05029C21.9497 2.498 21.502 2.05028 20.9497 2.05028L14.0607 2.05027C13.4749 2.05027 13 2.52514 13 3.11094C13 3.69673 13.4749 4.17161 14.0607 4.17161L19.0284 4.17161C19.4702 4.17161 19.8284 4.52978 19.8284 4.97161Z"
+                                                            fill="currentColor" />
+                                                    </svg>
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <div class="separator separator-dashed my-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-flush col-7 h-lg-50">
+                                <div class="card-header pt-5">
+                                    <h3 class="card-title text-gray-800 fw-bold"> Filter By {{ selectedFilter?.name }}
+                                    </h3>
+                                </div>
+                                <div class="card-body pt-5">
+                                    <div class="d-flex flex-stack" *ngIf="selectedFilter?.id == 1">
+                                        <input type="text" class="form-control form-control-solid"
+                                            placeholder="Enter Name " name="Name" formControlName="name" />
+                                    </div>
+                                    <div class="d-flex flex-stack" *ngIf="selectedFilter?.id == 2">
+                                        <input type="email" class="form-control form-control-solid"
+                                            placeholder="Enter Contact Email" name="email" formControlName="email" />
+                                    </div>
+                                    <div class="d-flex flex-stack" *ngIf="selectedFilter?.id == 3">
+                                        <select2 [overlay]="overlay" class="form-control form-control-solid"
+                                            [data]="newStatus" formControlName="Status" id="selec2-2">
+                                            <option selected disabled> Please Select</option>
+                                            <option value="1">Active</option>
+                                            <option value="2">Inactive</option>
+                                        </select2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </app-filter-modal>
+        </div>
+        <div *ngIf="userAccess?.is_create" class="card-toolbar" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover"
+            title="Click to add a user">
+            <a class="btn btn-sm btn-primary" (click)="openModal()">
+                <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr075.svg'" class="svg-icon svg-icon-3"></span>
+                New Member
+            </a>
+        </div>
+    </div>
+</div>
+<div class="card-body py-4">
+    <!-- begin::Table container -->
+    <div class="table-responsive custom-table-responsive">
+        <!-- begin::Table -->
+        <table class="table table-row-dashed table-row-gray-300 align-middle gs-0 gy-4">
+            <!-- begin::Table head -->
+            <thead>
+                <tr class="fw-bolder text-muted">
+                    <th class="min-w-150px">
+                        <span class="cursor-pointer" (click)="sortMember('first_name')"> FULL NAME
+                        <i class="bi cursor-pointer"  [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-140px">
+                        <span class="cursor-pointer" (click)="sortMember('email')">  EMAIL
+                        <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-200px">
+                        <span class="cursor-pointer" (click)="sortMember('date_of_joining')">DATE OF JOINING
+                        <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-140px">
+                        <span class="cursor-pointer" (click)="sortMember('org_member_id')">EMPLOYEE CODE
+                        <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-100px" (click)="sortMember('status')">STATUS</th>
+                    <th class="min-w-100px text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <!-- end::Table head -->
+            <!-- begin::Table body -->
+            <tbody>
+                <tr *ngFor="
+                let member of members?.results
+                | paginate : { itemsPerPage: limit, currentPage: page, totalItems: members?.count }
+                ">
+                    <td (click)="routerId(member.id)">
+                        <div class="d-flex align-items-center">
+                            <div class="symbol symbol-circle symbol-50px overflow-hidden me-3">
+                                <div class="symbol-label">
+                                    <img *ngIf="member?.image" src="./assets/media/avatars/300-14.jpg" alt="" />
+                                    <ng-container *ngIf="!member?.image">
+                                        <div class="custom-user-image" [ngStyle]="{ background: geColor }">
+                                            {{
+                                            getShortName(member.first_name, member.last_name)
+                                            }}
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark cursor-pointer fw-bolder text-hover-primary fs-6">
+                                    {{ member.first_name }} {{ member.last_name }}
+                                </a>
+                                <span class="text-muted cursor-pointer fw-bold text-muted d-block fs-7">
+                                    {{ member.department_name }} - {{ member.designation_name }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <a class="text-muted fw-bold cursor-pointer text-muted d-block fs-6">
+                            {{ member.email }}
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex flex-column w-100 me-2">
+                            <div class="d-flex flex-stack mb-2">
+                                <span class="text-muted me-2 cursor-pointer fs-7 fw-bold">{{ member.date_of_joining ? (member.date_of_joining | date:'MMM d, y') : '-' }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex flex-column w-100 me-2">
+                            <div class="d-flex flex-stack mb-2">
+                                <span class="text-muted me-2 cursor-pointer fs-7 fw-bold">{{
+                                    member.org_member_id
+                                    }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-column w-100 me-2">
+                            <div class="d-flex flex-stack mb-2">
+                                <span class="text-muted me-2 cursor-pointer fs-7 fw-bold">
+                                    <div
+                                        [class]="'badge ' + (member.status === 1 ? 'badge-light-success' : 'badge-light-danger')">
+                                        {{ member.status === 1 ? 'Active' : 'Inactive' }}
+                                    </div>
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div *ngIf="userAccess?.is_read" class="d-flex justify-content-end flex-shrink-0">
+                            <a (click)="openModal(member, true)" ngbTooltip="View" class="fa fa-eye btn-sm px-2 py-5 me-2 cursor-pointer">
+                            </a>
+                            <a *ngIf="userAccess?.is_update" ngbTooltip="Update" (click)="openModal(member)"
+                                class="fa fa-edit fs-7 btn-active-color-primary py-5 btn-sm px-2 me-2 cursor-pointer">
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody class="fw-bold text-gray-600" *ngIf="members?.results?.length == 0">
+                <tr class="odd">
+                    <td valign="center" colspan="7" class="dataTables_empty text-center">No matching records found</td>
+                </tr>
+            </tbody>
+            <!-- end::Table body -->
+        </table>
+        <!-- end::Table -->
+    </div>
+    <app-pagination *ngIf="members?.results?.length > 0" #pagination
+        [paginationConfig]="paginationConfig"></app-pagination>
+</div>
+<app-modal #modal [modalConfig]="modalConfig">
+    <form class="form w-100" [formGroup]="memberForm" novalidlistMemberate="novalidate">
+        <div class="d-flex flex-column scroll-y me-n7 pe-7 hover-scroll-overlay-y pe-6 me-n6 h-500px"
+            id="kt_modal_add_role_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}"
+            data-kt-scroll-max-height="auto" d ata-kt-scroll-dependencies="#kt_modal_add_role_header"
+            data-kt-scroll-wrappers="#kt_modal_add_role_scroll" data-kt-scroll-offset="300px">
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">First Name</span>
+                </label>
+                <input type="text" pattern="[a-zA-Z]*" class="form-control form-control-solid" placeholder="Enter first name"
+                    name="first_name" formControlName="first_name" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'First name is required',
+                    control: memberForm.controls['first_name']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'pattern',
+                        message: ' Only alphabetic characters are allowed',
+                        control: memberForm.controls['first_name']
+                        }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Last Name</span>
+                </label>
+                <input type="text" pattern="[a-zA-Z]*" class="form-control form-control-solid" placeholder="Enter last name"
+                    name="last_name" formControlName="last_name" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Last name is required',
+                        control: memberForm.controls['last_name']
+                        }"></ng-container>
+                         <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'pattern',
+                            message: ' Only alphabetic characters are allowed',
+                            control: memberForm.controls['last_name']
+                            }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Email</span>
+                </label>
+                <input type="email" class="form-control form-control-solid" placeholder="Enter contact email"
+                    name="email" formControlName="email" [readonly]="emailReadonly" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Email is required',
+                        control: memberForm.controls['email']
+                        }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'email',
+                    message: 'Invalid email format',
+                    control: memberForm.controls['email']
+                    }"></ng-container>
+                <div *ngIf="loginFormError?.detail" class="alert-text text-danger font-weight-bold">
+                    {{ loginFormError?.detail }}
+                </div>
+                <div *ngIf="loginFormError?.email" class="alert-text text-danger font-weight-bold">
+                    {{ loginFormError?.email }}
+                </div>
+                <div *ngIf="loginFormError?.non_field_errors" class="alert-text text-danger font-weight-bold">
+                    <ng-container
+                        *ngIf="loginFormError?.non_field_errors == 'The fields organization, name must make a unique set.'">
+                        Email already exist!
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Phone Number</span>
+                </label>
+                <div class="d-flex">
+                    <select2 [overlay]="overlay" formControlName="country_code" class="country-code form-control-solid"
+                        [data]="newCountryCodeList" customSearchEnabled id="selec2-2"></select2>
+                    <input type="tel" [maxlength]="15" [minlength]="8" pattern="[0-9]{8,15}"
+                        class="form-control form-control-solid" placeholder="Enter phone number" name="phone_number"
+                        formControlName="phone_number" [readonly]="isView" />
+                </div>
+                <div class="d-flex" style="gap: 20px;">
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Country code is required',
+                                control: memberForm.controls['country_code']
+                                }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Phone number is required',
+                                control: memberForm.controls['phone_number']
+                                }"></ng-container>
+                </div>
+                <div *ngIf="memberForm.get('phone_number')?.invalid && (memberForm.get('phone_number')?.dirty || memberForm.get('phone_number')?.touched)">
+                    <div *ngIf="memberForm.get('phone_number')?.errors?.pattern"
+                         class="fv-plugins-message-container invalid-feedback">
+                        Please enter a valid phone number with 8 to 15 digits.
+                    </div>
+                </div>
+                <div *ngIf="loginFormError?.phone_number" class="alert-text text-danger font-weight-bold">
+                    {{ loginFormError?.phone_number }}
+                </div>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Department</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="department" class="form-control form-control-solid"
+                    [data]="newDepartments" id="selec2-2"></select2>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Department is required',
+                        control: memberForm.controls['department']
+                        }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Designation</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="designation" class="form-control form-control-solid"
+                    [data]="newDesignations" id="selec2-2"></select2>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Designation is required',
+                        control: memberForm.controls['designation']
+                        }"></ng-container>
+            </div>
+
+            <div class="row mb-10">
+                <label class="col-lg-4 form-label fw-bold fs-5"><span class="required">Gender</span></label>
+                <div class="col-lg-8 fv-row display-inherit border-none pl-1 d-flex">
+                    <div class="inline-block pl-1 form-check-custom me-8">
+                        <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2"
+                            id="male" value="1" />
+                        <label class="form-check-label text-dark fw-bold" for="male">
+                            <span>Male</span>
+                        </label>
+                    </div>
+                    <div class="border-none inline-block pl-1 form-check-custom me-8">
+                        <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2"
+                            id="female" value="2" />
+                        <label class="form-check-label text-dark fw-bold" for="female">
+                            <span>Female</span>
+                        </label>
+                    </div>
+                    <div class="border-none inline-block pl-1 form-check-custom me-8">
+                        <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2"
+                            id="other" value="3" />
+                        <label class="form-check-label text-dark fw-bold" for="other">
+                            <span>Other</span>
+                        </label>
+                        </div>
+                        </div>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Gender is required',
+                    control: memberForm.controls['gender']
+                    }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Employee code</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder="Enter code" name="org_member_id"
+                    formControlName="org_member_id" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Code is required',
+                        control: memberForm.controls['org_member_id']
+                        }"></ng-container>
+                <div *ngIf="loginFormError?.non_field_errors" class="alert-text text-danger font-weight-bold">
+                    This employee code is already associated with another member!
+                </div>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Date of Birth</span>
+                </label>
+                <input type="date" class="form-control form-control-solid" placeholder="Enter date of birth"
+                    name="birthday" (input)="LimitYearHandler($event)"  formControlName="birthday" [readonly]="isView" max="9999-12-31" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Date of birth is required',
+                        control: memberForm.controls['birthday']
+                        }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Member Type</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="member_type" class="form-control form-control-solid"
+                    [data]="newMemberTypes" id="selec2-2"></select2>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Member type is required',
+                    control: memberForm.controls['member_type']
+                    }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2"><span class="required">Role</span></label>
+                <div *ngIf="roleList?.results?.length > 0">
+                    <select2 [overlay]="overlay" formControlName="role" class="form-control form-control-solid"
+                        [data]="newRolelist" id="selec2-2"></select2>
+                </div>
+                <div *ngIf="roleList?.results?.length == 0">
+                    <div class="card-toolbar" (click)="redirect()" data-bs-toggle="tooltip" data-bs-placement="top"
+                        data-bs-trigger="hover" title="Click to add a user">
+                        <a class="btn btn-sm btn-primary">
+                            <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr075.svg'"
+                                class="svg-icon svg-icon-3"></span>
+                            Create Role
+                        </a>
+                    </div>
+                </div>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Role is required',
+                        control: memberForm.controls['role']
+                    }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Reporting Person</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="reporting_person" class="form-control form-control-solid"
+                    [data]="newReporting_person" id="selec2-2"></select2>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Reporting Person is required',
+                    control: memberForm.controls['reporting_person']
+                    }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Date of Joining</span>
+                </label>
+                <input type="date" class="form-control form-control-solid" placeholder="Enter date of joining"
+                    name="date_of_joining" formControlName="date_of_joining" [readonly]="isView" max="9999-12-31"/>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Date of joining is required',
+                        control: memberForm.controls['date_of_joining']
+                        }"></ng-container>
+            </div>
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2"><span class="required">Status</span></label>
+                <div>
+                    <select2 [overlay]="overlay" class="form-control form-control-solid" [data]="newStatus"
+                        formControlName="status" id="selec2-2">
+                        <option [ngClass]="isView ? 'd-none':''" value="1">Active</option>
+                        <option [ngClass]="isView ? 'd-none':''" value="2">Inactive</option>
+                    </select2>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Status is required',
+                            control: memberForm.controls['status']
+                        }"></ng-container>
+                </div>
+            </div>
+        </div>
+    </form>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

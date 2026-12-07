@@ -1,0 +1,27 @@
+::ng-deep .w-100vw .modal-dialog {
+    max-width: var(--dynamic-max-width, 90vw) !important;
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - var(--bs-modal-margin) * 2);
+}
+
+::ng-deep .w-60vw .modal-dialog {
+    max-width: var(--dynamic-max-width, 60vw) !important;
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - var(--bs-modal-margin) * 2);
+}
+
+::ng-deep .w-50vw .modal-dialog {
+    max-width: var(--dynamic-max-width, 50vw) !important;
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - var(--bs-modal-margin) * 2);
+}
+
+::ng-deep .w-40vw .modal-dialog {
+    max-width: var(--dynamic-max-width, 40vw) !important;
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - var(--bs-modal-margin) * 2);
+}

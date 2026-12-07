@@ -1,0 +1,129 @@
+<div class="row pb-5 d-flex justify-content-between align-items-center">
+    <div class="col-6">
+        <h2 class="fw-bolder text-dark">Address Details</h2>
+        <div class="text-gray-400 fw-bold fs-6">
+        </div>
+    </div>
+    <div class="col-6 d-flex justify-content-end">
+        <button type="button" class="btn btn-light-primary" (click)="openModal()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_permission">
+            <span class="svg-icon svg-icon-3">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect opacity="0.3" x="2" y="2" width="20" height="20" rx="5" fill="currentColor" />
+                    <rect x="10.8891" y="17.8033" width="12" height="2" rx="1" transform="rotate(-90 10.8891 17.8033)"
+                        fill="currentColor" />
+                    <rect x="6.01041" y="10.9247" width="12" height="2" rx="1" fill="currentColor" />
+                </svg>
+            </span>
+            <!--end::Svg Icon-->Add Address</button>
+    </div>
+</div>
+<div>
+    <form class="form w-100" [formGroup]="form" novalidate="novalidate">
+        <div class="row mb-5">
+            <div class="col-md-6 flex-column mb-5 fv-row">
+                <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+                    <span class="required">Billing Address</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="billing_address" class="form-control form-control-solid" [data]="newWork_address" id="selec2-2"></select2>
+
+            </div>
+            <div class="col-md-6 flex-column mb-5 fv-row">
+                <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+                    <span class="required">Shiping Address</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="business_address" class="form-control form-control-solid" [data]="newWork_address" id="selec2-2"></select2>
+
+            </div>
+        </div>
+    </form>
+
+    <form class="form w-100" [formGroup]="form" novalidate="novalidate">
+        <div class="row mb-5">
+            <div class="col-md-6 fv-row">
+                <label class="form-check form-switch form-check-custom form-check-solid">
+                    <input class="form-check-input" formControlName="show_product_in_proqcure_mart" type="checkbox"
+                        value="1" checked="checked" />
+                    <span class="ms-3 fw-semibold fs-5">Show Product In ProQcure Mart</span>
+                </label>
+            </div>
+        </div>
+    </form>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <div class="tab-pane fade show active" id="kt_ecommerce_settings_general" role="tabpanel">
+        <form id="kt_ecommerce_settings_general_form" [formGroup]="workAddressform">
+            <div class="fv-row">
+                <label class="required fs-5 fw-semibold mb-2">Address Name</label>
+                <input class="form-control form-control-solid" placeholder="" formControlName="workAddressName" />
+                <div *ngIf="
+          workAddressform.get('workAddressName')?.hasError('required') &&
+          workAddressform.get('workAddressName')?.touched
+        " class="fv-plugins-message-container invalid-feedback">
+                    Address Name is required
+                </div>
+            </div>
+
+            <div class="fv-row">
+                <label class="required fs-5 fw-semibold mb-2">Address line 1</label>
+                <input class="form-control form-control-solid" placeholder="" formControlName="address_line_1" />
+                <div *ngIf="
+          workAddressform.get('address_line_1')?.hasError('required') &&
+          workAddressform.get('address_line_1')?.touched
+        " class="fv-plugins-message-container invalid-feedback">
+                    Address line 1 is required
+                </div>
+            </div>
+            <div class="fv-row">
+                <label class="required fs-5 fw-semibold mb-2">Address line 2</label>
+                <input class="form-control form-control-solid" placeholder="" formControlName="address_line_2" />
+                <div *ngIf="
+          workAddressform.get('address_line_2')?.hasError('required') &&
+          workAddressform.get('address_line_2')?.touched
+        " class="fv-plugins-message-container invalid-feedback">
+                    Address line 2 is required
+                </div>
+            </div>
+            <div class="fv-row">
+                <label class="required fs-5 fw-semibold mb-2">State</label>
+                <input class="form-control form-control-solid" placeholder="" formControlName="state" />
+                <div *ngIf="
+          workAddressform.get('state')?.hasError('required') &&
+          workAddressform.get('state')?.touched
+        " class="fv-plugins-message-container invalid-feedback">
+                    State name is required
+                </div>
+            </div>
+            <div class="fv-row">
+                <label class="required fs-5 fw-semibold mb-2">City</label>
+                <input type="text" class="form-control form-control-solid" placeholder="" formControlName="city" />
+                <div *ngIf="
+          workAddressform.get('city')?.hasError('required') &&
+          workAddressform.get('city')?.touched
+        " class="fv-plugins-message-container invalid-feedback">
+                    City name is required
+                </div>
+            </div>
+            <div class="flex-column mb-5 fv-row">
+                <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+                    <span class="required">Country</span>
+                </label>
+                <select2 [overlay]="overlay" formControlName="country" class="form-control form-control-solid" [data]="newCountries" id="selec2-2"></select2>
+                <div *ngIf="workAddressform.get('country')?.hasError('required') && workAddressform.get('country')?.touched" class="fv-plugins-message-container invalid-feedback">
+                    country is required
+                </div>
+            </div>
+            <div class=" fv-row">
+                <label class="required fs-5 fw-semibold mb-2">Zipcode</label>
+                <input type="text" [maxlength]="6" [minlength]="6" pattern="[0-9]{6}" class="form-control form-control-solid" placeholder="" formControlName="zipcode" />
+                <div *ngIf="
+          workAddressform.get('zipcode')?.hasError('required') &&
+          (workAddressform.get('zipcode')?.touched || workAddressform.get('zipcode')?.dirty)
+        " class="fv-plugins-message-container invalid-feedback">
+                    Zipcode is required
+                </div>
+                <div *ngIf=" workAddressform.get('zipcode')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">Please enter a valid 6-digit Zipcode.</div>
+            </div>
+        </form>
+    </div>
+</app-modal>

@@ -1,0 +1,12 @@
+::ng-deep .ck-editor__editable_inline {
+    min-height: 150px;
+    min-width: 100px;
+}
+
+.ps-75px {
+    padding-left: 75px !important;
+}
+
+.invalid {
+    border: 1px solid red !important;
+}

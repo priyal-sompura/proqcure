@@ -1,0 +1,180 @@
+<div id="ItemCurrency" class="card-header border-0 pt-5">
+    <h3 class="card-title align-items-start flex-column">
+        <span class="card-label fw-bolder fs-3 mb-1">Currency Convertor</span>
+        <span class="text-muted mt-1 fw-bold fs-7">Total: {{ ItemCurrency?.count }}</span>
+    </h3>
+    <div class="d-flex align-items-center">
+      <app-search [name]="'Currency'" (buttonClicked)="search($event)"></app-search>
+        <div *ngIf="userAccess.is_create" class="card-toolbar">
+            <a class="btn btn-sm btn-primary me-3 cursor-pointer" (click)="openModal()">
+                Create
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card-body py-4">
+    <div class="table-responsive custom-table-responsive">
+        <table class="table align-middle gs-0 gy-4">
+            <thead>
+                <tr class="fw-bolder text-muted p-2 bg-light" style="text-transform: uppercase;">
+                    <th class="min-w-125px px-3 rounded-start" >
+                        <span class="cursor-pointer" (click)="sortCurrency('from_currency')">Base Currency
+                        <i class="bi cursor-pointer"  [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-200px text-center">
+                        <span class="cursor-pointer" (click)="sortCurrency('to_currency')">Convert Currency
+                        <i class="bi cursor-pointer"[ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="min-w-200px text-center">
+                        <span class="cursor-pointer" (click)="sortCurrency('rate')">Rate
+                        <i class="bi cursor-pointer" [ngClass]="{
+                            'bi-sort-alpha-up': isDescending,
+                            'bi-sort-alpha-down': !isDescending
+                            }">
+                        </i></span>
+                    </th>
+                    <th class="text-center min-w-100px rounded-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody *ngIf="ItemCurrency?.results?.length > 0">
+                <tr *ngFor=" let item of ItemCurrency?.results | paginate: { itemsPerPage: limit, currentPage: page, totalItems: ItemCurrency?.count }">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="symbol symbol-50px me-6">
+                            </div>
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ item.from_currency_name }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="min-w-125px text-center">
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ item.to_currency_name }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="min-w-125px text-center">
+                            <div class="d-flex justify-content-start flex-column">
+                                <a class="text-dark text-hover-primary mb-1 fs-6">
+                                    {{ item.rate }}
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="text-center">
+                        <a *ngIf="userAccess.is_read" (click)="openModal(item, true)" class="fa fa-eye btn-sm px-1 py-7 me-2 cursor-pointer" ngbTooltip="View CurrencyConvertor">
+                        </a>
+                        <a *ngIf="userAccess.is_update" (click)="openModal(item)" class="fa fa-edit fs-7 btn-active-color-primary py-7 btn-sm px-1 me-2 cursor-pointer" ngbTooltip="Update CurrencyConvertor">
+                        </a>
+                        <a *ngIf="userAccess.is_delete" (click)="delete(item.from_currency_name,item.id)" class="fa fa-trash text-danger btn-sm py-7 px-1 cursor-pointer" ngbTooltip="Delete CurrencyConvertor">
+                        </a>
+                      </td>
+                </tr>
+            </tbody>
+            <tbody class="fw-bold text-gray-600" *ngIf="ItemCurrency?.results?.length == 0">
+                <tr class="odd">
+                    <td valign="top" colspan="7" class="dataTables_empty text-center">No matching records found</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <app-pagination *ngIf="ItemCurrency?.results?.length > 0" #pagination [paginationConfig]="paginationConfig"></app-pagination>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <div id="kt_app_content" class="app-content flex-column-fluid">
+        <div id="kt_app_content_container" class="app-container container-xxl">
+            <div class="card-body">
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="kt_ecommerce_settings_general" role="tabpanel">
+                        <form id="kt_ecommerce_settings_general_form" [formGroup]="currencyForm">
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Base Currency</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+
+                                    <select2 [overlay]="overlay"
+                                        class="form-control min-w-150px form-control-solid background-none border-none d-flex align-items-center pl-0"
+                                        [data]="newCurrency" formControlName="from_currency"
+                                        placeholder="Select Currency" (valueChange)="onBaseCurrencyChange($event)">
+                                    </select2>
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Base Currency is required',
+                                        control: currencyForm.controls['from_currency']
+                                    }"></ng-container>
+                                </div>
+                            </div>
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Convertor Currency</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+
+                                    <select2 [overlay]="overlay"
+                                        class="form-control min-w-150px form-control-solid background-none border-none d-flex align-items-center pl-0"
+                                        [data]="filteredCurrencyList" formControlName="to_currency"
+                                        placeholder="Select Currency">
+                                    </select2>
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Convertor Currency is required',
+                                        control: currencyForm.controls['to_currency']
+                                    }"></ng-container>
+                                </div>
+                            </div>
+                            <div class="row fv-row mb-7">
+                                <div class="col-md-3 text-md-end">
+                                    <label class="fs-6 fw-semibold form-label mt-3">
+                                        <span class="required">Rate</span>
+                                    </label>
+                                </div>
+                                <div class="col-md-9">
+                                    <input type="number" class="form-control form-control-solid" formControlName="rate"
+                                        value="" [readonly]="isView" />
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Rate is required',
+                                        control: currencyForm.controls['rate']
+                                    }"></ng-container>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

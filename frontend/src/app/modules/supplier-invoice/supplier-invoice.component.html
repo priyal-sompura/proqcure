@@ -1,0 +1,152 @@
+<div id="kt_app_content_container" class="app-containe">
+    <div class="card card-flush">
+        <div class="card-header align-items-center py-5 gap-2 gap-md-5">
+            <div class="card-title">
+                <div class="d-flex align-items-center position-relative my-1">
+                  <app-search [name]="'Invoice'" (buttonClicked)="search($event)"></app-search>
+                </div>
+            </div>
+        </div>
+        <div class="card-body pt-0">
+            <div class="d-flex flex-stack">
+                <div class="badge badge-lg badge-light-primary">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <span class="svg-icon svg-icon-2x svg-icon-primary me-3">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.3"
+                                    d="M14.1 15.013C14.6 16.313 14.5 17.813 13.7 19.113C12.3 21.513 9.29999 22.313 6.89999 20.913C5.29999 20.013 4.39999 18.313 4.39999 16.613C5.09999 17.013 5.99999 17.313 6.89999 17.313C8.39999 17.313 9.69998 16.613 10.7 15.613C11.1 15.713 11.5 15.813 11.9 15.813C12.7 15.813 13.5 15.513 14.1 15.013ZM8.5 12.913C8.5 12.713 8.39999 12.513 8.39999 12.313C8.39999 11.213 8.89998 10.213 9.69998 9.613C9.19998 8.313 9.30001 6.813 10.1 5.513C10.6 4.713 11.2 4.11299 11.9 3.71299C10.4 2.81299 8.49999 2.71299 6.89999 3.71299C4.49999 5.11299 3.70001 8.113 5.10001 10.513C5.80001 11.813 7.1 12.613 8.5 12.913ZM16.9 7.313C15.4 7.313 14.1 8.013 13.1 9.013C14.3 9.413 15.1 10.513 15.3 11.713C16.7 12.013 17.9 12.813 18.7 14.113C19.2 14.913 19.3 15.713 19.3 16.613C20.8 15.713 21.8 14.113 21.8 12.313C21.9 9.513 19.7 7.313 16.9 7.313Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M9.69998 9.61307C9.19998 8.31307 9.30001 6.81306 10.1 5.51306C11.5 3.11306 14.5 2.31306 16.9 3.71306C18.5 4.61306 19.4 6.31306 19.4 8.01306C18.7 7.61306 17.8 7.31306 16.9 7.31306C15.4 7.31306 14.1 8.01306 13.1 9.01306C12.7 8.91306 12.3 8.81306 11.9 8.81306C11.1 8.81306 10.3 9.11307 9.69998 9.61307ZM8.5 12.9131C7.1 12.6131 5.90001 11.8131 5.10001 10.5131C4.60001 9.71306 4.5 8.91306 4.5 8.01306C3 8.91306 2 10.5131 2 12.3131C2 15.1131 4.2 17.3131 7 17.3131C8.5 17.3131 9.79999 16.6131 10.8 15.6131C9.49999 15.1131 8.7 14.1131 8.5 12.9131ZM18.7 14.1131C17.9 12.8131 16.7 12.0131 15.3 11.7131C15.3 11.9131 15.4 12.1131 15.4 12.3131C15.4 13.4131 14.9 14.4131 14.1 15.0131C14.6 16.3131 14.5 17.8131 13.7 19.1131C13.2 19.9131 12.6 20.5131 11.9 20.9131C13.4 21.8131 15.3 21.9131 16.9 20.9131C19.3 19.6131 20.1 16.5131 18.7 14.1131Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </span>
+                        <ng-container *ngFor="let clickedItem of clickedItems; let i = index">
+                            <span class="svg-icon svg-icon-2x svg-icon-primary mx-1" *ngIf="i !== 0">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M12.6343 12.5657L8.45001 16.75C8.0358 17.1642 8.0358 17.8358 8.45001 18.25C8.86423 18.6642 9.5358 18.6642 9.95001 18.25L15.4929 12.7071C15.8834 12.3166 15.8834 11.6834 15.4929 11.2929L9.95001 5.75C9.5358 5.33579 8.86423 5.33579 8.45001 5.75C8.0358 6.16421 8.0358 6.83579 8.45001 7.25L12.6343 11.4343C12.9467 11.7467 12.9467 12.2533 12.6343 12.5657Z"
+                                        fill="currentColor" />
+                                </svg>
+                            </span>
+                            <a class="cursor-pointer" (click)="onItemClick(clickedItem,i)">{{ clickedItem.name }}</a>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="badge badge-lg badge-primary">
+                    <span id="kt_file_manager_items_counter">{{ clickedItems.length === 1 ? (clickedItems.length > 1 ?
+                        clickedItems.length : (DeliveryOrders?.results?.length ?? 0)) :
+                        (DeliveryOrdersList?.results?.length ?? 0) }} items</span>
+                </div>
+            </div>
+            <div class="table-responsive custom-table-responsive">
+                <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_ecommerce_category_table">
+                    <thead *ngIf="clickedItems.length === 1">
+                        <tr class=" text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0 ">
+                            <th class="w-10px pe-2 "></th>
+                            <th class=" text-start min-w-100px ">invoice No</th>
+                            <th class="min-w-50px ">invoice Date</th>
+                            <th class="min-w-50px text-end">NET TOTAL AMOUNT</th>
+                            <th class="text-start min-w-250px ">DO No/s</th>
+                            <th class="text-start min-w-50px ">Customer</th>
+                            <th class="text-start min-w-50px ">PO No</th>
+                            <th class="text-start min-w-50px ">Status</th>
+                            <th class="text-start min-w-50px ">Action</th>
+                        </tr>
+                    </thead>
+                    <thead *ngIf="clickedItems.length > 1">
+                        <tr class=" text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0 ">
+                            <th class="text-start min-w-150px ">SKU/Part No.</th>
+                            <th class="min-w-250px ">Product</th>
+                            <th class="text-end w-80px ">Inv QTY</th>
+                            <th class="text-end w-80px ">U/Price</th>
+                            <th class="text-end w-80px ">Tax</th>
+                            <th class="text-end w-80px ">Amount</th>
+                            <th class="text-start min-w-100px">Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody class="fw-semibold text-gray-600" id="td-none" *ngIf="clickedItems.length === 1">
+                        <tr
+                            *ngFor="let deliveryOrder of DeliveryOrders?.results | paginate: { itemsPerPage: itemsPerPage, currentPage: page, totalItems: DeliveryOrders?.count }">
+                            <td></td>
+                            <td class="cursor-pointer">
+                                    <a class="text-gray-800 text-hover-primary fs-5 fw-bold mb-1"
+                                        (click)="onItemClick(deliveryOrder)"
+                                        data-kt-ecommerce-category-filter="purchase_order_number">{{
+                                        deliveryOrder?.invoice_no }}</a>
+                            </td>
+                            <td class="text-start pe-0">{{ deliveryOrder?.invoice_date | date:'MMM d, y' }}</td>
+                            <td class="text-end pe-0">{{ deliveryOrder?.amount | number:'1.2-2' }}</td>
+                            <td><span class="text-muted fw-semibold text-muted d-block fs-7"
+                                    [ngbTooltip]="doNumbers(deliveryOrder?.delivery_order_numbers)">{{
+                                    deliveryOrder?.delivery_order_numbers.slice(0, 2).join(', ') }}
+                                    <span *ngIf="deliveryOrder?.delivery_order_numbers.length > 2">...</span>
+                                </span>
+                            </td>
+                            <td>{{ deliveryOrder?.customer_detail?.name }}</td>
+                            <td>{{ deliveryOrder?.purchase_order_number }}</td>
+                            <td class="text-start pe-0">
+                                <div class="badge badge-light-success" *ngIf="deliveryOrder.status === 2">Approved</div>
+                                <div class="badge badge-light-warning" *ngIf="deliveryOrder.status === 1">Pending</div>
+                                <div class="badge badge-light-danger" *ngIf="deliveryOrder.status === 3">Rejected</div>
+                            </td>
+                            <td class="flex-grow-1 overflow-auto min-w-50px d-flex align-items-center justify-content-center mt-1">
+                                <a (click)="PritPage(deliveryOrder.id)" ngbTooltip="View Invoice" class="fa fa-print fs-7 btn-active-color-primary py-5 btn-sm px-4 me-2 cursor-pointer"></a>
+                                <a *ngIf="deliveryOrder?.attachement" (click)="downloadfile(deliveryOrder?.attachement)" class="fa-solid fa-download fw-bold cursor-pointer dark-icon" ngbTooltip="Download attachment" placement="left">
+                                </a>
+                                <a *ngIf="!deliveryOrder?.attachement">
+                                    <i class="fa-solid fa-download fw-bold cursor-pointer" ngbTooltip="Attachment not available" placement="left"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tbody id="td-none" class="fw-semibold text-gray-600 " *ngIf="clickedItems?.length > 1 ">
+                        <tr
+                            *ngFor="let deliveryorderlist of DeliveryOrdersList?.results | paginate: { itemsPerPage: itemsPerPage, currentPage: page, totalItems: DeliveryOrdersList?.count }">
+                            <td>{{ deliveryorderlist?.product?.part_no }}</td>
+                            <td class="py-0">
+                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6" [ngbTooltip]="deliveryorderlist?.product?.product_name">{{(deliveryorderlist?.product?.product_name?.length ?? 0) > 50 ? (deliveryorderlist?.product?.product_name?.substring(0, 50) + '...') : (deliveryorderlist?.product?.product_name ?? '-')}}</a>
+                                <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                    [ngbTooltip]="deliveryorderlist?.product?.product_description | stripHtml" 
+                                    [innerHTML]="(deliveryorderlist?.product?.product_description?.length ?? 0) > 50 ? (deliveryorderlist?.product?.product_description?.substring(0, 50) + '...') : (deliveryorderlist?.product?.product_description ?? '-')">
+                                </span>
+                            </td>
+                            <td class="py-0">
+                                <a class="text-end text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{ deliveryorderlist?.invoice_qty ?? 0 }}</a>
+                                <span class="text-end text-muted fw-semibold text-muted d-block fs-7">{{ deliveryorderlist?.product?.uom ?? 'N/A' }}</span>
+                            </td>
+                            <td class="text-end">{{
+                                calculateTotal(deliveryorderlist,1,deliveryorderlist.unit_price).netUnitPrice }} </td>
+                            <td class="pt-6 text-end">
+                                <span class="badge badge-light-danger cursor-pointer fs-base"
+                                    [ngbTooltip]="showProductTaxClasses(deliveryorderlist.products_tax_class)">
+                                    {{ calculateTotal(deliveryorderlist,1,deliveryorderlist.unit_price).totalTax |
+                                    number : '1.2-2' }}
+                                </span>
+                            </td>
+                            <td class="text-end">{{ calculateTotal(deliveryorderlist,deliveryorderlist?.invoice_qty ??
+                                0,deliveryorderlist.unit_price).finalAmount | number : '1.2-2'}} </td>
+                            <td class="flex-grow-1 mw-100px overflow-auto text-start max-w-50px cursor-pointer">
+                                <div [ngbTooltip]="deliveryorderlist?.remark">
+                                    {{ (deliveryorderlist?.remark?.length ?? 0) > 10 ?
+                                    (deliveryorderlist?.remark?.substring(0, 10) + '...') : (deliveryorderlist?.remark
+                                    ?? 'N/A') }}
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tbody class="fw-bold text-gray-600" *ngIf="DeliveryOrders?.results?.length === 0">
+                        <tr class="odd">
+                            <td valign="top" colspan="9" class="dataTables_empty text-center">No matching records found
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <app-pagination *ngIf="DeliveryOrders?.results?.length > 0" #pagination
+                [paginationConfig]="paginationConfig"></app-pagination>
+        </div>
+    </div>
+</div>

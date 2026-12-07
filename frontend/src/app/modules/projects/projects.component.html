@@ -1,0 +1,213 @@
+<div class="card card-flush">
+    <div class="card-header align-items-center py-5 gap-2 gap-md-5">
+        <div class="card-title">
+            <div class="d-flex align-items-center position-relative my-1">
+              <app-search [name]="'Project'" (buttonClicked)="search($event)"></app-search>
+                </div>
+        </div>
+        <div class="card-toolbar">
+            <div *ngIf="userAccess?.is_create" class="d-flex justify-content-end">
+                <a type="button" class="btn btn-primary" (click)="openprojectmodal()">
+                    Add Project
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="card card-flush mt-2 mb-2" *ngFor="let project of projects?.results | paginate : { itemsPerPage: limit, currentPage: page, totalItems: projects?.count}">
+    <div class="card-body pt-0 pb-0 pl-1">
+        <div class="table-responsive">
+            <ng-container>
+                <table class="table align-middle table-row-dashed fs-6 gy-5" id="kt_ecommerce_category_table">
+                    <thead>
+                        <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+                            <th class="w-10px pe-2"></th>
+                            <th class="min-w-50px">Project Code</th>
+                            <th class="min-w-100px">Name</th>
+                            <th class="min-w-150px">Details</th>
+                            <th class="min-w-100px text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="fw-semibold text-gray-600" id="td-none">
+                        <tr class="text-gray-800 fw-bold">
+                            <td class="pb-0 max-w-100">
+                                <i class="bi me-3 cursor-pointer" [ngClass]="isDescending && isDescendingId === project.id ? 'bi-chevron-down' : 'bi-chevron-right'" (click)="toggleSorting(project.id)"></i>
+                            </td>
+                            <td class="pb-0 w-200">{{ project?.code }}</td>
+                            <td class="pb-0 max-w-100">{{ project?.name }}</td>
+                            <td class="pb-0 max-w-150">{{ project?.details }}</td>
+                            <td class="pb-0 max-w-100 text-end">
+                                <a *ngIf="userAccess?.is_create" (click)="openprojectmodal(project,project.id)" class="bi bi-plus-square btn-sm py-2 px-2 my-0 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" [ngbTooltip]="'Create Sub-Project'">
+                                </a>
+                                <a *ngIf="userAccess?.is_read" (click)="openprojectmodal(project,'',true,project)" class="fa fa-eye btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" ngbTooltip="View">
+                                </a>
+                                <a *ngIf="userAccess?.is_update" (click)="openprojectmodal(project,'',false,project)" class="fa fa-edit btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" ngbTooltip="Edit">
+                                </a>
+                            </td>
+                        </tr>
+                        <ng-container *ngIf="isDescending && isDescendingId === project.id">
+                            <ng-container *ngFor="let child1 of project?.children; let i = index">
+                                <tr class="text-gray-800 fw-bold">
+                                    <td class="max-w-100">
+                                        <i class="bi me-3 cursor-pointer" *ngIf="child1?.children.length > 0" [ngClass]="isDescending && isDescendingId === child1.id ? 'bi-chevron-down' : 'bi-chevron-right'" (click)="toggleSortingChild(child1.id)"></i>
+                                    </td>
+                                    <td class="pl-20px pb-0 w-200">{{ child1?.code }}</td>
+                                    <td class="pl-20px pb-0 max-w-100">{{ child1?.name }}</td>
+                                    <td class="pl-20px pb-0 max-w-150">{{ child1?.details }}</td>
+                                    <td class="pb-0 max-w-100 text-end">
+                                        <a *ngIf="userAccess?.is_create" (click)="openprojectmodal(child1, child1.id)" class="bi bi-plus-square btn-sm py-2 px-2 my-0 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" [ngbTooltip]="'Create Sub-Project'">
+                                        </a>
+                                        <a *ngIf="userAccess?.is_read" (click)="openprojectmodal(child1, '', true, child1)" class="fa fa-eye btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" ngbTooltip="View">
+                                        </a>
+                                        <a *ngIf="userAccess?.is_update" (click)="openprojectmodal(child1, '', false, child1)" class="fa fa-edit btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" ngbTooltip="Edit">
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <ng-container *ngIf="child1?.children && (child1?.isDescending && child1?.isDescendingId === child1?.id)">
+                                    <tr class="text-gray-800 fw-bold" *ngFor="let child2 of child1?.children; let i = index">
+                                        <td></td>
+                                        <td class="pl-40px pb-0">{{ child2?.code }}</td>
+                                        <td class="pl-40px pb-0">{{ child2?.name }}</td>
+                                        <td class="pl-40px pb-0">{{ child2?.details }}</td>
+                                        <td class="pb-0 max-w-100 text-end">
+                                            <a *ngIf="userAccess?.is_read" (click)="openprojectmodal(child2, '', true, child2)" class="fa fa-eye btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" title="View">
+                                            </a>
+                                            <a *ngIf="userAccess?.is_update" (click)="openprojectmodal(child2, '', false, child2)" class="fa fa-edit btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" title="Edit">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </ng-container>
+                        </ng-container>
+
+                    </tbody>
+                </table>
+            </ng-container>
+        </div>
+    </div>
+</div>
+
+<div class="fw-bold text-gray-600" *ngIf="projects?.results?.length === 0">
+    <div class="odd">
+        <div class="py-10 text-center">
+            <img src="assets/media/svg/illustrations/easy/3.svg" class="theme-light-show w-200px" alt="" />
+            <img src="assets/media/svg/illustrations/easy/3-dark.svg" class="theme-dark-show w-200px" alt="" />
+        </div>
+        <div valign="top" colspan="7" class="dataTables_empty text-center">No matching records found
+        </div>
+    </div>
+</div>
+
+<div class="mb-5">
+    <app-pagination *ngIf="projects?.results?.length > 0" #pagination [paginationConfig]="paginationConfig"></app-pagination>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <form class="form w-100+" [formGroup]="projectForm" novalidate="novalidate">
+        <div class="d-flex flex-column scroll-y me-n7 pe-7 hover-scroll-overlay-y pe-6 me-n6 h-500px" id="kt_modal_add_role_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" d ata-kt-scroll-dependencies="#kt_modal_add_role_header"
+            data-kt-scroll-wrappers="#kt_modal_add_role_scroll" data-kt-scroll-offset="300px">
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Project Name</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder="Enter Project name" name="name" formControlName="name" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Project name is required',
+                    control: projectForm.controls['name']
+                }"></ng-container>
+                <div *ngIf="projectFormError?.detail" class="alert-text text-danger font-weight-bold">
+                    {{ projectFormError?.detail }}
+                </div>
+                <div *ngIf="projectFormError?.error" class="alert-text text-danger font-weight-bold">
+                    <ng-container *ngIf="projectFormError?.error == 'Project with this name already exists in the organization.'">
+                        Project with this name already exist!
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Project Code</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder="Enter Project Code" name="code" formControlName="code" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Project code is required',
+                    control: projectForm.controls['code']
+                }"></ng-container>
+                <div *ngIf="projectFormError?.detail" class="alert-text text-danger font-weight-bold">
+                    {{ projectFormError?.detail }}
+                </div>
+                <div *ngIf="projectFormError?.error" class="alert-text text-danger font-weight-bold">
+                    <ng-container *ngIf="projectFormError?.error == 'Project with this code already exists in the organization.'">
+                        Project with this code already exist!
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Total Estimated Cost</span>
+                </label>
+                <input type="number" [min]="0" [min]="0" class="form-control form-control-solid" placeholder="Enter Total Estimated Cost" name="total_estimated_cost" formControlName="total_estimated_cost" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Total Estimated Cost is required',
+                    control: projectForm.controls['total_estimated_cost']
+                }"></ng-container>
+                <ng-container *ngIf="projectForm.get('total_estimated_cost')?.hasError('min')" [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'min',
+                    message: 'Total Estimated Cost cannot be 0 or negative',
+                    control: projectForm.controls['total_estimated_cost']
+                }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Details</span>
+                </label>
+                <textarea type="text" class="form-control form-control-solid" rows="4" cols="50" placeholder="Enter Project Details" name="details" formControlName="details" [readonly]="isView"></textarea>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Project Details is required',
+                    control: projectForm.controls['details']
+                }"></ng-container>
+            </div>
+
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Site Address</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder="Enter Site Address" name="site_address" formControlName="site_address" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Site Address is required',
+                    control: projectForm.controls['site_address']
+                }"></ng-container>
+            </div>
+
+            <div class="fv-row">
+                <label class="form-check form-switch form-check-custom form-check-solid">
+                  <input class="form-check-input" formControlName="allocate_material"
+                         type="checkbox" value="1" [checked]="projectForm.get('allocate_material')?.value"
+                         [disabled]="isView" />
+                  <span class="ms-3 fw-semibold fs-5">Allocate Material</span>
+                </label>
+              </div>
+        </div>
+    </form>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

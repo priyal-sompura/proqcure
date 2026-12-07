@@ -1,0 +1,97 @@
+<div class="card container-xxl">
+    <div class="card-body">
+        <div class="stepper stepper-links d-flex flex-column pt-15" id="kt_create_account_stepper">
+            <div class="stepper-nav mb-5">
+                <div class="stepper-item" *ngFor="let step of steps;" [ngClass]="{
+          current: currentStep$.value === step.id,
+          completed: currentStep$.value > step.id
+        }">
+                    <h3 class="stepper-title">{{step.title}}</h3>
+                </div>
+            </div>
+
+            <form class="mx-auto mw-600px w-100 pt-15 pb-10" noValidate id="kt_create_account_form">
+                <div class="current">
+                    <ng-container *ngIf="currentStep$.value === 1 && !btnHide">
+                        <app-step1 class="w-100" [updateParentModel]="updateAccount" [defaultValues]="account$.value"></app-step1>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentStep$.value === 2 && !btnHide">
+                        <app-step2 class="w-100" [updateParentModel]="updateAccount" [defaultValues]="account$.value" [updateIdentificationModel]="updateIdentification" [identificationValues]="identification$.value"></app-step2>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentStep$.value === 3">
+                        <app-step3 class="w-100" [updateParentModel]="updateAccount" [updateWorkAddressModel]="updateWorkAddress" [updateBusinessAddressModel]="updateBusinessAddress" [updateBillingAddressModel]="updateBillingAddress" [businessaddress]="businessaddress$.value"
+                            [defaultValues]="account$.value" [billingaddress]="billingaddress$.value" [workaddress]="workaddress$.value"></app-step3>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentStep$.value === 4">
+                        <app-step4 class="w-100" [updateParentModel]="updateAccount2" [updateWorkAddressModel]="updateWorkAddressStep4" [workaddress]="workaddress2$.value" [defaultValues]="account2$.value" [type]="account$.value" [updateIdentificationModel]="updateIdentificationstep4"
+                            [updateBusinessAddressModel]="updateBusinessAddress4" [updateBillingAddressModel]="updateBillingAddress4" [billingaddress]="billingaddress2$.value" [businessaddress]="businessaddress2$.value" [identificationValues]="identificationstep4$.value"></app-step4>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentStep$.value === 5">
+                        <app-step5 class="w-100" [updateParentModel]="updateAccount" [defaultValues]="account$.value"></app-step5>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentStep$.value === 6">
+                        <app-step6 class="w-100" [updateParentModel]="updateMember" [defaultValues]="member$.value"></app-step6>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentStep$.value === 7">
+                        <app-step7 class="w-100"></app-step7>
+                    </ng-container>
+                </div>
+
+                <div class="d-flex pt-15" [ngClass]="currentStep$.value !== 5 || isHideBackButton ? 'flex-stack' : 'flex-end'">
+                    <div class="mr-2">
+                        <div *ngIf="(currentStep$.value !== 1 && !btnHide || currentStep$.value === 4) && !isHideBackButton">
+                            <ng-container *ngIf="currentStep$.value !== 5">
+                                <button type="button" class="btn btn-lg btn-light-primary me-3" (click)="prevStep()">
+                  <!-- <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+                    class="svg-icon svg-icon-4 me-1"></span> -->
+                  Back
+                </button>
+                            </ng-container>
+                        </div>
+                        <div *ngIf="currentStep$.value === 1 || (currentStep$.value === 3 && btnHide) || isHideBackButton">
+                            <button type="button" class="btn btn-lg btn-active-light-secondry me-3" (click)="home()">
+                <!-- <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+                  class="svg-icon svg-icon-4 me-1"></span> -->
+                Cancel
+              </button>
+                        </div>
+                    </div>
+                    <div class="mr-2" *ngIf="currentStep$.value === 7">
+                        <ng-container>
+                            <button type="button" class="btn btn-lg btn-primary me-3" (click)="redirect()">
+                Go To Dashboard
+                <!-- <span [inlineSVG]="
+                        './assets/media/icons/duotune/arrows/arr064.svg'
+                      " class="svg-icon svg-icon-3 ms-2 me-0"></span> -->
+              </button>
+                        </ng-container>
+                    </div>
+
+                    <ng-container *ngIf="currentStep$.value !== formsCount">
+                        <div>
+                            <button type="button" class="btn btn-lg btn-primary me-3" [disabled]="!isCurrentFormValid$.value" (click)="nextStep()">
+                <span class="indicator-label">
+                  <ng-container *ngIf="currentStep$.value < formsCount - 1">
+                    Continue {{ " " }}
+                    <!-- <span [inlineSVG]="
+                        './assets/media/icons/duotune/arrows/arr064.svg'
+                      " class="svg-icon svg-icon-3 ms-2 me-0"></span> -->
+                  </ng-container>
+                  <ng-container *ngIf="currentStep$.value === formsCount - 1">
+                    Submit
+                  </ng-container>
+                </span>
+              </button>
+                        </div>
+                    </ng-container>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

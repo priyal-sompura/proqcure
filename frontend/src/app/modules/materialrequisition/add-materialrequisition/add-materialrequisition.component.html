@@ -1,0 +1,237 @@
+<div id="kt_app_content_container">
+    <div class="card" [formGroup]="addmaterialrequisitionForm">
+        <div class="card-body">
+            <div class="row mb-3">
+                <label for="boqNo" class="col-sm-2 col-form-label"><span class="required">Project </span></label>
+                <div class="col-sm-4">
+                    <select2 [overlay]="overlay" formControlName="project" class="form-control form-control-solid"
+                        [data]="newProject" (ngModelChange)="getBoqlist($event)"></select2>
+                    <div *ngIf="selectAnotherOne" class="fv-plugins-message-container invalid-feedback">
+                        <ng-container>
+                            <div class="fv-plugins-message-container">
+                                <span role="alert">
+                                    There is no BOQ associated with this project. Please create BOQ first.
+                                </span>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <ng-container
+                        *ngIf="addmaterialrequisitionForm.controls['project'].invalid && addmaterialrequisitionForm.controls['project'].touched">
+                        <div class="fv-plugins-message-container invalid-feedback">
+                            <span role="alert">Project is required.</span>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+            <div class="row mb-3" *ngIf="showBoq">
+                <label for="boqNo" class="col-sm-2 col-form-label"><span class="required">BOQ </span></label>
+                <div class="col-sm-4">
+                    <select2 [overlay]="overlay" formControlName="boq" class="form-control form-control-solid"
+                        [data]="newBoqList" (ngModelChange)="getBoqListItem($event)"></select2>
+                    <ng-container
+                        *ngIf="addmaterialrequisitionForm.controls['boq'].invalid && addmaterialrequisitionForm.controls['boq'].touched">
+                        <div class="fv-plugins-message-container invalid-feedback">
+                            <span role="alert">Boq is required.</span>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label for="mrNo" class="col-sm-2 col-form-label"><span class="required">MR No.</span></label>
+                <div class="col-sm-4">
+                    <input type="text" placeholder="Mr No." class="form-control" formControlName="mr_number" id="mrNo" value="Mr-1" />
+                    <ng-container
+                        *ngIf="addmaterialrequisitionForm.controls['mr_number'].invalid && addmaterialrequisitionForm.controls['mr_number'].touched">
+                        <div class="fv-plugins-message-container invalid-feedback">
+                            <span role="alert">MR No is required.</span>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label for="mrNo" class="col-sm-2 col-form-label"><span class="required">MR Date.</span></label>
+                <div class="col-sm-4">
+                    <input type="date" class="form-control " placeholder="Date" name="date" formControlName="mr_date"
+                        format="yyyy-mm-dd" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'MR Date is required.',
+                        control: addmaterialrequisitionForm.controls['mr_date']
+                    }"></ng-container>
+                </div>
+            </div>
+
+
+            <div class="row mb-3 ">
+                <label for="phaseActivity" class="col-sm-2 col-form-label">Attachement</label>
+                <div class="col-sm-4">
+                    <input type="file" (change)="handleFileUpload($event)" formControlName="attachement" multiple="false"
+                        class="form-control" id="fileUpload">
+                </div>
+            </div>
+
+        </div>
+        <div class="card-body pt-0">
+            <div class="table-responsive" formArrayName="material_requisitions_items">
+                <table class="table table-row-dashed align-middle gs-0 gy-3 my-0">
+                    <thead>
+                        <tr class="fs-7 fw-bold text-gray-400 border-bottom-0">
+                            <th></th>
+                            <th class="text-start min-w-150px"><span class="required">SKU/PART NO.</span></th>
+                            <th class="text-start w-300px">PRODUCT NAME</th>
+                            <!-- <th class="text-start w-300px">PRODUCT DESCRIPTION</th> -->
+                            <th class="text-end w-90px">BOQ QTY</th>
+                            <th class="text-start w-50px">UOM</th>
+                            <th class="text-end w-90px">PENDING QTY</th>
+                            <th class="text-end w-90px"><span class="required">MR QTY.</span></th>
+                            <th class="text-end w-90px">EST. U/PRICE <br>( {{currencyname}} )</th>
+                            <th class="text-start min-w-90px"><span class="required">REQ. DATE</span></th>
+                            <th class="text-start w-90px">REMARK</th>
+                            <th class="text-end w-50px">SPEC.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="fw-semibold text-gray-600"
+                        *ngFor="let item of documentClassArray?.controls; let i = index">
+                        <tr class="border-none" [formGroupName]="i" *ngIf="isShow">
+                            <td class="p-0-25">
+                                <input class="form-control" type="checkbox" class="" name="" id="{{ 'checkbox_' + i }}"
+                                    (click)="toggleCheckbox(i)" [checked]="isChecked[i]" />
+                            </td>
+
+                            <td class="text-start">
+                                <a class="text-muted fw-semibold text-hover-primary fs-7">{{
+                                    documentClassArray!.controls[i].get('part_no')?.value }}</a>
+                            </td>
+
+                            <td class="text-start">
+                                <a class="text-dark fw-bold text-hover-primary d-block mb-1 fs-6">{{
+                                    documentClassArray!.controls[i].get('product_name')?.value }}</a>
+                                <span class="text-muted fw-semibold text-muted d-block fs-7"
+                                    [ngbTooltip]="getDescription(i) | stripHtml" [innerHTML]="getDescription(i)">{{
+                                    documentClassArray!.controls[i].get('product_description')?.value}}
+                                </span>
+                            </td>
+
+                            <td class="text-end">
+                                <a class="text-dark fw-semibold">{{
+                                    documentClassArray!.controls[i].get('boq_qty')?.value }}</a>
+                            </td>
+
+                            <td class="text-start">
+                                <a class="text-dark fw-semibold">{{
+                                    documentClassArray!.controls[i].get('uom')?.value }}</a>
+                            </td>
+
+                            <td class="text-end">
+                                <a class="text-dark fw-semibold">{{
+                                    documentClassArray!.controls[i].get('remaining_qty')?.value }}</a>
+                            </td>
+
+                            <td class="p-0-25">
+                                <input type="number" [min]="0" class="form-control" formControlName="mr_qty" value=""
+                                    (input)="checkMrQty($event,i)" 
+                                    [ngClass]="{'invalid-field': isCheckedValid(documentClassArray!.controls[i],'mr_qty',isChecked[i])}" />
+                            </td>
+
+                            <td class="text-end">
+                                <a class="text-dark fw-semibold">{{
+                                    documentClassArray!.controls[i].get('price')?.value | number : '1.2-2' }}</a>
+                            </td>
+
+                            <td class="p-0-25">
+                                <input type="date" (input)="LimitYearHandler($event)" number class="form-control" formControlName="due_date" value=""
+                                    [ngClass]="{'invalid-field': isCheckedValid(documentClassArray!.controls[i],'due_date',isChecked[i])}" />
+                            </td>
+
+                            <td class="p-0-25">
+                                <input [ngbTooltip]="getRemarkValue(i)" type="text" class="form-control"
+                                    formControlName="remark" value="" />
+                            </td>
+
+                            <td class="p-0-25 text-end">
+                                <span (click)="openItemModal(i)" ngbTooltip="View Specification" class="svg-icon svg-icon-2 cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                        version="1.1" id="Layer_1" x="0px" y="0px" viewBox="0 0 550 550"
+                                        style="enable-background:new 0 0 550 550;" xml:space="preserve">
+                                        <path style="fill:#111111;" d="M419,35H131c-52.8,0-96,43.2-96,96v288c0,52.8,43.2,96,96,96h288c52.8,0,96-43.2,96-96V131  C515,78.2,471.8,35,419,35z" />
+                                        <g id="_x37_617_-_Work">
+                                            <g>
+                                                <path style="fill:#FFFFFF;" d="M172.6,167.6h89.8c3.7,0,6.6-3,6.6-6.6v-5.7c0-0.1,0-0.2,0-0.3s0-0.2,0-0.3V133v-0.1v-0.1v-6.5    c0-3.7-3-6.6-6.6-6.6h-89.8c-3.7,0-6.6,3-6.6,6.6v28.4c0,0.1,0,0.2,0,0.3s0,0.2,0,0.3v5.7C165.9,164.6,168.9,167.6,172.6,167.6z" />
+                                                <path style="fill:#FFFFFF;" d="M310.4,155v127.6l2-2c1.5-1.5,4-1.5,5.6,0l6.6,6.6V136.9H277V151h29.5    C308.6,151,310.4,152.8,310.4,155z" />
+                                                <path style="fill:#FFFFFF;" d="M288.6,399.1c0-1,0.4-2.1,1.2-2.8l0.2-0.2H128.5c-2.2,0-3.9-1.8-3.9-3.9V155c0-2.2,1.8-3.9,3.9-3.9    H158v-14.2h-47.6v273.4h187.8l-8.4-8.4C289.1,401.1,288.6,400.1,288.6,399.1z" />
+                                                <path style="fill:#FFFFFF;" d="M158,158.9h-25.5v229.3h165.4l4.6-4.6v-3.3c-1.2-2.6-2.3-5.2-3.1-7.9H280c-2.2,0-3.9-1.8-3.9-3.9    v-5.1h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.2h-86.7c-2.2,0-3.9-1.8-3.9-3.9c0-2.2,1.8-3.9,3.9-3.9H276v-5.8    c0-2.2,1.8-3.9,3.9-3.9h19.4c1.1-3.5,2.5-6.9,4.2-10.1L289.7,309c-1.5-1.5-1.5-4,0-5.6l12.7-12.7V158.9h-25.5v2    c0,8-6.5,14.5-14.5,14.5h-89.8c-8,0-14.5-6.5-14.5-14.5v-2H158z M189.2,212.1h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,213.8,187,212.1,189.2,212.1z M189.2,225.2h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9C185.3,226.9,187,225.2,189.2,225.2z M189.2,255.5h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9    h-100c-2.2,0-3.9-1.8-3.9-3.9S187,255.5,189.2,255.5z M189.2,268.6h100c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-100    c-2.2,0-3.9-1.8-3.9-3.9S187,268.6,189.2,268.6z M189.2,298.9H271c2.2,0,3.9,1.8,3.9,3.9c0,2.2-1.8,3.9-3.9,3.9h-81.8    c-2.2,0-3.9-1.8-3.9-3.9C185.3,300.7,187,298.9,189.2,298.9z M189.2,312h88.4c2.2,0,3.9,1.8,3.9,3.9s-1.8,3.9-3.9,3.9h-88.4    c-2.2,0-3.9-1.8-3.9-3.9S187,312,189.2,312z M171.3,362.5H152v-19.3h19.3V362.5z M171.3,319.1H152v-19.3h19.3V319.1z M171.3,275.6    H152v-19.3h19.3V275.6z M171.3,212.9v19.3H152v-19.3H171.3z" />
+                                                <path style="fill:#FFFFFF;" d="M411.1,382.6c0-0.1,0-0.2,0-0.2c0-0.1,0-0.1,0-0.2c0-0.1,0-0.1,0.1-0.2v-0.1c0,0,0,0,0-0.1    c0-0.1,0.1-0.2,0.1-0.3c0,0,0-0.1,0.1-0.1c0,0,0-0.1,0.1-0.1c2.5-4.3,4.4-9,5.7-13.8c0-0.1,0-0.1,0-0.1l0,0c0-0.1,0.1-0.2,0.1-0.3    c0.1-0.1,0.1-0.3,0.2-0.4c0.1-0.2,0.3-0.4,0.4-0.6c0.1-0.1,0.2-0.2,0.3-0.3c0.1-0.1,0.2-0.2,0.3-0.2c0,0,0,0,0.1-0.1    s0.2-0.1,0.3-0.2c0.1-0.1,0.2-0.1,0.3-0.2c0.2-0.1,0.4-0.2,0.7-0.3c0.1,0,0.1-0.1,0.2-0.1s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0    c0.2,0,0.5-0.1,0.7-0.1h18.5v-24h-18.2c-0.1,0-0.2,0-0.3,0c-0.3,0-0.5,0-0.8-0.1c-0.1,0-0.3-0.1-0.4-0.1s-0.2-0.1-0.4-0.1    c-0.1,0-0.2-0.1-0.3-0.2c-0.1-0.1-0.2-0.1-0.3-0.2l0,0c-0.1-0.1-0.2-0.1-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2s-0.1-0.1-0.2-0.2    s-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.2-0.3c0-0.1-0.1-0.2-0.1-0.2s0,0,0-0.1c0-0.1-0.1-0.1-0.1-0.2    c0-0.1-0.1-0.2-0.1-0.2v-0.1v-0.1c-1.3-4.8-3.2-9.5-5.7-13.8l0,0c0-0.1-0.1-0.1-0.1-0.2l0,0c0-0.1-0.1-0.2-0.1-0.3    s-0.1-0.1-0.1-0.2c0-0.1,0-0.1-0.1-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.1,0-0.1,0-0.2s0-0.1,0-0.2c0-0.3,0-0.5,0-0.8    c0-0.2,0.1-0.4,0.1-0.6c0-0.1,0.1-0.2,0.1-0.4l0,0c0-0.1,0.1-0.2,0.2-0.3c0.1-0.1,0.1-0.2,0.2-0.3c0,0,0-0.1,0.1-0.1    c0.1-0.1,0.1-0.2,0.2-0.2l0.1-0.1c0.1-0.1,0.1-0.1,0.2-0.2l0.2-0.2l12.9-12.9l-17-17l-13.5,13c-0.3,0.3-0.6,0.5-1,0.7    c-0.1,0.1-0.2,0.1-0.3,0.1l0,0c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1s-0.1,0-0.2,0h-0.1c0,0,0,0-0.1,0    c-0.1,0-0.1,0-0.2,0s-0.1,0-0.2,0c-0.3,0-0.6,0-0.9-0.1h-0.1c-0.1,0-0.2,0-0.2-0.1c0,0,0,0-0.1,0h-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1    l0,0c-0.1,0-0.1-0.1-0.2-0.1l0,0c-4.3-2.5-9-4.4-13.8-5.7h-0.1h-0.1c-0.1,0-0.2-0.1-0.2-0.1c-0.1,0-0.1-0.1-0.2-0.1c0,0,0,0-0.1,0    c-0.1,0-0.2-0.1-0.2-0.1c-0.2-0.1-0.4-0.3-0.6-0.4c-0.1-0.1-0.1-0.1-0.2-0.2l0,0c-0.1-0.1-0.1-0.1-0.2-0.2c0,0,0,0-0.1-0.1    c-0.1-0.1-0.1-0.1-0.2-0.2c-0.1-0.1-0.2-0.2-0.2-0.4c-0.1-0.1-0.1-0.2-0.2-0.3c-0.1-0.1-0.1-0.2-0.1-0.4c0-0.1-0.1-0.3-0.1-0.4    s-0.1-0.3-0.1-0.4c0-0.2,0-0.4,0-0.7v-18.2h-24v18.5c0,0.2,0,0.5-0.1,0.7c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.1,0,0.1-0.1,0.2    c-0.1,0.2-0.2,0.5-0.3,0.7c-0.1,0.1-0.1,0.2-0.2,0.3s-0.1,0.2-0.2,0.3c0,0,0,0.1-0.1,0.1c-0.1,0.1-0.1,0.2-0.2,0.3    c-0.1,0.1-0.2,0.2-0.3,0.3c-0.2,0.2-0.4,0.3-0.6,0.4c-0.1,0.1-0.3,0.1-0.4,0.2c-0.1,0-0.2,0.1-0.3,0.1l0,0h-0.1    c-4.8,1.3-9.5,3.2-13.8,5.7c0,0-0.1,0-0.1,0.1l-0.1,0.1c-0.1,0.1-0.3,0.1-0.4,0.2l0,0c0,0,0,0-0.1,0c-0.1,0-0.2,0.1-0.4,0.1    c-0.1,0-0.2,0.1-0.4,0.1c-0.1,0-0.3,0-0.4,0H331c-0.2,0-0.4,0-0.6,0c-0.1,0-0.2,0-0.3-0.1c-0.1,0-0.2,0-0.3-0.1    c-0.1,0-0.2-0.1-0.4-0.1l0,0c-0.1,0-0.2-0.1-0.3-0.1c-0.4-0.2-0.7-0.4-1-0.7l-2.5-2.5L315.1,289l-17,17l12.9,12.9l0.2,0.2    c0.3,0.3,0.5,0.6,0.7,1c0.1,0.1,0.1,0.2,0.1,0.3l0,0c0,0.1,0.1,0.2,0.1,0.4c0.1,0.2,0.1,0.4,0.1,0.6c0.1,0.5,0.1,1-0.1,1.5    c0,0.1,0,0.1,0,0.2s0,0.1-0.1,0.2c0,0.1-0.1,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c0,0.1-0.1,0.1-0.1,0.2l0,0    c-2.5,4.3-4.4,8.8-5.7,13.6c0,0.1,0,0.2-0.1,0.2c0,0.1-0.1,0.2-0.1,0.3l0,0c-0.1,0.2-0.2,0.4-0.3,0.6c-0.2,0.3-0.4,0.6-0.6,0.8    c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2c-0.1,0.1-0.1,0.1-0.2,0.2l0,0c-0.1,0.1-0.2,0.1-0.3,0.2    c-0.1,0.1-0.2,0.1-0.3,0.2c-0.1,0.1-0.2,0.1-0.4,0.1c-0.1,0-0.3,0.1-0.4,0.1c-0.3,0.1-0.5,0.1-0.8,0.1c-0.1,0-0.2,0-0.3,0h-18.2    v24h18.5c0.2,0,0.5,0,0.7,0.1c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0c0.1,0,0.1,0,0.2,0.1c0.2,0.1,0.5,0.2,0.7,0.3    c0.1,0.1,0.2,0.1,0.3,0.2c0.1,0.1,0.2,0.1,0.3,0.2c0,0,0.1,0,0.1,0.1c0.1,0.1,0.2,0.1,0.2,0.2c0.1,0.1,0.2,0.2,0.3,0.3    c0.2,0.2,0.3,0.4,0.4,0.6c0.1,0.1,0.1,0.2,0.1,0.3c0,0.1,0.1,0.1,0.1,0.2v0.1c0,0.1,0.1,0.2,0.1,0.3c0,0.1,0,0.2,0.1,0.2    c0.9,3.4,2.2,6.7,3.7,9.9c0.1,0.1,0.1,0.2,0.2,0.3c0.6,1.1,1.2,2.3,1.8,3.4c0,0,0,0.1,0.1,0.1l0.1,0.1c0.1,0.1,0.1,0.3,0.2,0.4    l0,0c0,0.1,0.1,0.3,0.1,0.4s0.1,0.3,0.1,0.4c0,0.1,0,0.1,0,0.2c0,0,0,0,0,0.1v0.2c0,0.2,0,0.4,0,0.6c0,0.1,0,0.2-0.1,0.3    c0,0.1,0,0.2-0.1,0.3c0,0.1-0.1,0.2-0.1,0.4l0,0c0,0.1-0.1,0.2-0.1,0.3c-0.2,0.4-0.4,0.7-0.7,1l-2,2l-11.1,11.1l12.4,12.4l4.6,4.6    l12.9-12.9l0.2-0.2c0.3-0.3,0.6-0.5,1-0.7c0.1-0.1,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.4-0.1c0.1,0,0.2-0.1,0.3-0.1    c0.1,0,0.2,0,0.3-0.1c0.2,0,0.4,0,0.6,0c0.2,0,0.3,0,0.4,0l0,0c0.2,0,0.3,0,0.4,0.1c0.1,0,0.2,0.1,0.4,0.1c0,0,0,0,0.1,0l0,0    c0.1,0.1,0.3,0.1,0.4,0.2c0,0,0.1,0,0.1,0.1c0,0,0.1,0,0.1,0.1c4.3,2.5,8.8,4.4,13.6,5.7c0.1,0,0.2,0,0.2,0.1c0.1,0,0.2,0,0.3,0.1    h0.1c0.1,0,0.1,0,0.2,0.1c0.1,0,0.2,0.1,0.3,0.1c0.2,0.1,0.4,0.3,0.6,0.4c0.1,0.1,0.2,0.2,0.3,0.3c0.1,0.1,0.1,0.1,0.2,0.2    c0,0,0,0,0.1,0.1c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.1,0.1,0.2,0.2,0.3c0.1,0.2,0.2,0.4,0.3,0.7c0,0.1,0.1,0.1,0.1,0.2    c0,0.1,0,0.1,0,0.2s0,0.1,0,0.2c0,0.2,0.1,0.5,0.1,0.7v18.5h24v-18.2c0-0.2,0-0.4,0-0.7c0-0.1,0-0.3,0.1-0.4    c0-0.1,0.1-0.3,0.1-0.4s0.1-0.2,0.1-0.4c0-0.1,0.1-0.2,0.2-0.3s0.1-0.2,0.2-0.3c0,0,0,0,0-0.1c0.1-0.1,0.1-0.1,0.2-0.2    c0,0,0-0.1,0.1-0.1c0-0.1,0.1-0.1,0.2-0.2c0-0.1,0.1-0.1,0.1-0.1c0.2-0.2,0.5-0.4,0.8-0.6c0.1,0,0.2-0.1,0.2-0.1s0,0,0.1,0    c0.1,0,0.2-0.1,0.3-0.1l0,0c0.1,0,0.2-0.1,0.3-0.1c0.1,0,0.1,0,0.2-0.1c4.8-1.3,9.3-3.2,13.6-5.7l0,0c0.1,0,0.1-0.1,0.2-0.1l0,0    c0.1,0,0.2-0.1,0.3-0.1c0,0,0,0,0.1,0h0.1c0.1,0,0.1,0,0.2-0.1c0.1,0,0.1,0,0.2,0c0.1,0,0.1,0,0.2,0s0.1,0,0.2,0s0.1,0,0.2,0    c0.3,0,0.5,0,0.8,0c0.2,0,0.4,0.1,0.6,0.1c0.1,0,0.2,0.1,0.4,0.1l0,0c0.1,0,0.2,0.1,0.3,0.1c0.4,0.2,0.7,0.4,1,0.7l0.2,0.2    l12.9,12.9l17-17l-12.9-12.9l-0.2-0.2c-0.1-0.1-0.1-0.1-0.2-0.2l-0.1-0.1c-0.1-0.1-0.1-0.2-0.2-0.2c0,0,0-0.1-0.1-0.1    c-0.1-0.1-0.1-0.2-0.2-0.3s-0.1-0.2-0.2-0.3l0,0c0-0.1-0.1-0.2-0.1-0.4c-0.1-0.2-0.1-0.4-0.1-0.6c0-0.3-0.1-0.5,0-0.8    c0-0.1,0-0.2,0-0.2C411.1,382.7,411.1,382.6,411.1,382.6z M361.7,391.3c-21.4,0-38.8-17.4-38.8-38.8s17.4-38.8,38.8-38.8    c21.4,0,38.8,17.4,38.8,38.8S383.1,391.3,361.7,391.3z" />
+                                            </g>
+                                        </g>
+                                        <g id="Layer_1_1_"></g>
+                                    </svg>
+                                </span>
+                            </td>
+
+                            <!-- <td class="p-0-25">
+                                <i class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 me-3 cursor-pointer fs-5" [ngbTooltip]="getSpecificationText(productSpecification,i) ?? '-'"></i>
+                            </td> -->
+                        </tr>
+                        <!-- <tr class="text-bold font-size-10px" *ngIf="productSpecification && productSpecification[i]">
+                            <td class="col-9">
+                                <div>
+                                    <ng-container *ngFor="let specification of productSpecification[i]?.product_specification">
+                                        {{getSpecificationName(specification?.key)}} : {{ specification?.value }}
+                                    </ng-container>
+                                </div>                                
+                            </td>                            
+                        </tr> -->
+                    </tbody>
+                </table>
+            </div>
+            <div *ngIf="documentClassArray?.length == 0" class="d-flex align-item-center justify-content-center">
+                <span role="alert">
+                    There are no remaining items for the selected BOQ.
+                </span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-10">
+            <div class="d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" (click)="redirect()">Cancel</button>
+                <button type="submit" class="btn btn-primary" (click)="submit()">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <form class="form fv-plugins-bootstrap5 fv-plugins-framework">
+        <ng-container *ngFor="let specification of materialrequisitionId; let i = index">
+            <div class="row g-9 mb-8">
+                <div class="col-md-6 fv-row fv-plugins-icon-container">
+                    <label *ngIf="i === 0" class="fs-6 fw-semibold mb-2">Key</label>
+                    <div class="form-select form-select-solid select2-hidden-accessible">
+                        {{ specification?.title }}
+                    </div>
+                </div>
+                <div class="col-md-6 fv-row">
+                    <label *ngIf="i === 0" class="fs-6 fw-semibold mb-2">Value</label>
+                    <div class="form-control form-control-solid">
+                        {{ specification?.value }}
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <div *ngIf="materialrequisitionId?.length == 0 || materialrequisitionId == undefined" class="d-flex justify-content-center">
+            <div class="fv-row mb-10">
+                No Data found
+            </div>
+        </div>
+    </form>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

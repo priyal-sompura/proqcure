@@ -1,0 +1,163 @@
+<div class="pb-10 pb-lg-15">
+    <h2 class="fw-bolder text-dark">Member Details</h2>
+    <div class="text-gray-400 fw-bold fs-6">
+        Add yourself as a member to the organization.
+    </div>
+</div>
+<div [formGroup]="form">
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">First Name</label>
+            <input type="text" class="form-control form-control-solid" placeholder="Enter first name" name="first_name" formControlName="first_name" />
+            <div *ngIf="
+        form.get('first_name')?.hasError('required') &&
+        form.get('first_name')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+                First Name is required
+            </div>
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Last Name</label>
+            <input type="text" class="form-control form-control-solid" placeholder="Enter last name" name="last_name" formControlName="last_name" />
+            <div *ngIf="
+        form.get('last_name')?.hasError('required') &&
+        form.get('last_name')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+                Last Name is required
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Email</label>
+            <input type="email" class="form-control form-control-solid" placeholder="Enter contact email" name="email" formControlName="email" readonly/>
+            <div *ngIf="
+        form.get('email')?.hasError('required') &&
+        form.get('email')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+                email is required
+            </div>
+        </div>
+
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Phone Number</label>
+            <div class="d-flex">
+                <select2 [overlay]="overlay" formControlName="country_code" class="country-code form-control-solid" [data]="newCountryCodeList" id="selec2-2"></select2>
+                <input type="tel" class="form-control form-control-solid" [maxlength]="15" [minlength]="8" pattern="[0-9]{8,15}" placeholder="Enter phone number" name="phone_number" formControlName="memebr_phone_number" />
+            </div>
+            <div *ngIf="
+        form.get('memebr_phone_number')?.hasError('required') &&
+        form.get('memebr_phone_number')?.touched
+        " class="fv-plugins-message-container invalid-feedback">
+                Phone Number is required
+            </div>
+            
+            <div *ngIf="memberFormError && memberFormError.phone_number" class="fv-plugins-message-container invalid-feedback">
+                {{ memberFormError.phone_number[0] }}
+            </div>
+            <!-- <div *ngIf=" form.get('memebr_phone_number')?.invalid && ( form.get('memebr_phone_number')?.dirty ||  form.get('memebr_phone_number')?.touched)">
+                <div *ngIf=" form.get('memebr_phone_number')?.errors?.pattern" class="fv-plugins-message-container invalid-feedback">Please enter a max 15-digit phone number.</div>
+            </div> -->
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Birth Date </label>
+            <input type="date" (input)="LimitYearHandler($event)" class="form-control form-control-solid" placeholder="Enter date of birth" name="birthday" formControlName="birthday" />
+            <div *ngIf="
+        form.get('birthday')?.hasError('required') &&
+        form.get('birthday')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+                Birth Date is required
+            </div>
+            <div *ngIf="form.get('birthday')?.hasError('invalidBirthdate') && form.get('birthday')?.touched" class="fv-plugins-message-container invalid-feedback">
+                Birth Date cannot be today or in the future
+            </div>
+        </div>
+        <div class="col-md-6 fv-row">
+            <label class="required fs-5 fw-semibold mb-2">Date of Joining</label>
+            <input type="date" (input)="LimitYearHandler($event)" class="form-control form-control-solid" placeholder="Enter date of joining" name="date_of_joining" formControlName="date_of_joining" />
+            <div *ngIf="
+        form.get('date_of_joining')?.hasError('required') &&
+        form.get('date_of_joining')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+                Date of Joining is required
+            </div>
+        </div>
+
+    </div>
+    <div class="row mb-5">
+        <div class="col-md-6 flex-column mb-5 fv-row">
+            <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+        <span class="required">Department</span>
+      </label>
+            <select2 [overlay]="overlay" formControlName="memebr_department" class="form-control form-control-solid" [data]="newDepartments" id="selec2-2"></select2>
+            <div *ngIf="form.get('memebr_department')?.hasError('required') && form.get('memebr_department')?.touched" class="fv-plugins-message-container invalid-feedback">
+                Department is required
+            </div>
+        </div>
+        <div class="col-md-6 flex-column mb-5 fv-row">
+            <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+        <span class="required">Designation</span>
+      </label>
+            <select2 [overlay]="overlay" formControlName="memebr_designation" class="form-control form-control-solid" [data]="newDesignations" id="selec2-2"></select2>
+            <div *ngIf="form.get('memebr_designation')?.hasError('required') && form.get('memebr_designation')?.touched" class="fv-plugins-message-container invalid-feedback">
+                Designation is required
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 flex-column mb-5 fv-row">
+            <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+        <span class="required">Member Code</span>
+        <i class="fas fa-exclamation-circle ms-2 fs-7" data-bs-toggle="tooltip" title="Add employee code"></i>
+      </label>
+            <input type="text" class="form-control form-control-solid" placeholder="Enter code" name="org_member_id" formControlName="org_member_id" />
+            <div *ngIf="form.get('org_member_id')?.hasError('required') && form.get('org_member_id')?.touched" class="fv-plugins-message-container invalid-feedback">
+                Code is required
+            </div>
+        </div>
+        <div class="col-md-6 flex-column mb-5 fv-row">
+            <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+        <span class="required">Member Type</span>
+      </label>
+            <select2 [overlay]="overlay" class="form-control form-control-solid" [data]="newMember_type" formControlName="member_type" id="selec2-2"></select2>
+            <div *ngIf="form.get('member_type')?.hasError('required') && form.get('member_type')?.touched" class="fv-plugins-message-container invalid-feedback">
+                Member Type is required
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <label class="col-lg-4 form-label fw-bold fs-5"><span class="required">Gender</span></label>
+        <div class="col-lg-8 fv-row display-inherit border-none pl-1 d-flex">
+            <div class="inline-block pl-1 form-check-custom me-8">
+                <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2" id="male" value="1" />
+                <label class="form-check-label text-dark fw-bold" for="male">
+          <span>Male</span>
+        </label>
+            </div>
+            <div class="border-none inline-block pl-1 form-check-custom me-8">
+                <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2" id="female" value="2" />
+                <label class="form-check-label text-dark fw-bold" for="female">
+          <span>Female</span>
+        </label>
+            </div>
+            <div class="border-none inline-block pl-1 form-check-custom me-8">
+                <input formControlName="gender" name="gender" type="radio" class="form-check-input me-2" id="other" value="3" />
+                <label class="form-check-label text-dark fw-bold" for="other">
+          <span>Other</span>
+        </label>
+            </div>
+        </div>
+        <div *ngIf="
+        form.get('state')?.hasError('required') &&
+        form.get('state')?.touched
+      " class="fv-plugins-message-container invalid-feedback">
+            State name is required
+        </div>
+    </div>
+</div>

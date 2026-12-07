@@ -1,0 +1,82 @@
+<div class="d-flex flex-column flex-lg-row">
+    <div class="flex-column flex-lg-row-auto w-100 w-lg-600px w-xl-450px mb-10 mb-lg-0">
+        <div class="card card-flush">
+            <div class="card-header pt-7" id="kt_chat_contacts_header">
+                <form class="w-100 position-relative" autoComplete="off">
+                    <span [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'" class="
+                        svg-icon svg-icon-2 svg-icon-lg-1 svg-icon-gray-500
+                        position-absolute
+                        top-50
+                        ms-5
+                        translate-middle-y
+                    "></span>
+                    <input type="text" class="form-control form-control-solid px-15" name="search" placeholder="Search"
+                        [formControl]="searchControl" />
+                </form>
+            </div>
+
+            <div class="card-body pt-5" id="kt_chat_contacts_body">
+                <div class="hover-scroll-overlay-y pe-6 me-n6 h-325px">
+                    <div class="table-responsive">
+                        <table class="
+                            table table-row-dashed table-row-gray-200
+                            align-middle
+                            gs-0
+                            gy-4
+                        ">
+                            <thead>
+                                <tr class="border-0">
+                                    <th class="p-0 w-50px"></th>
+                                    <th class="p-0 min-w-150px"></th>
+                                    <th class="p-0 min-w-110px"></th>
+                                    <th class="p-0 min-w-50px"></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr *ngFor="let item of filteredTableData">
+                                    <td>
+                                        <div class="symbol symbol-45px me-2">
+                                            <span class="symbol-label">
+                                                <img src="./assets/media/svg/brand-logos/plurk.svg"
+                                                    class="h-50 align-self-center" alt="" />
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a class="text-dark fw-bolder text-hover-primary mb-1 fs-6">
+                                            {{item.name}}
+                                        </a>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge badge-light-success"></span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary"
+                                            (click)="goToCard(item);">
+                                            <span [inlineSVG]="
+                                            './assets/media/icons/duotune/arrows/arr064.svg'
+                                            " class="svg-icon svg-icon-2"></span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tbody class="fw-bold text-gray-600" *ngIf="filteredTableData?.length == 0">
+                                <tr class="odd">
+                                    <td valign="top" colspan="7" class="dataTables_empty text-center">No matching
+                                        records found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="setup_data" class="flex-lg-row-fluid ms-lg-7 ms-xl-10">
+        <div class="card" id="kt_chat_messenger">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>

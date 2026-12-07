@@ -1,0 +1,264 @@
+<div class="card">
+    <div class="card-header border-0 pt-6">
+        <div class="card-title">
+            <div class="d-flex align-items-center position-relative my-1">
+              <app-search [name]="'Supplier'"(buttonClicked)="search($event)"></app-search>
+            </div>
+        </div>
+
+        <div class="card-toolbar">
+            <div *ngIf="userAccess?.is_create" class="d-flex justify-content-end">
+                <a type="button" class="btn btn-primary" (click)="opensuppliermodal()">
+                    Add Supplier
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body pt-0">
+        <div class="table-responsive custom-table-responsive">
+            <table class="table align-middle table-row-dashed fs-6 gy-5 dataTable no-footer" id="kt_ecommerce_category_table ">
+                <thead>
+                    <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-80px">
+                            <span class="cursor-pointer" (click)="sorting('company_name')">
+                                Company Name
+                                <i class="bi" [ngClass]="{
+                                    'bi-sort-alpha-up': isDescending,
+                                    'bi-sort-alpha-down': !isDescending
+                                }"></i>
+                            </span>
+                        </th>
+                        <th class="min-w-80px">
+                            <span class="cursor-pointer" (click)="sorting('company_email_address')">
+                                Company Email Address
+                                <i class="bi" [ngClass]="{
+                                    'bi-sort-alpha-up': isDescending,
+                                    'bi-sort-alpha-down': !isDescending
+                                }"></i>
+                            </span>
+                        </th>
+                        <th class="min-w-80px">Company Phone Number</th>
+                        <th class="min-w-150px">
+                            <span class="cursor-pointer" (click)="sorting('contact_name')">
+                                Contact Name
+                                <i class="bi" [ngClass]="{
+                                    'bi-sort-alpha-up': isDescending,
+                                    'bi-sort-alpha-down': !isDescending
+                                }"></i>
+                            </span>
+                        </th>
+                        <th class="min-w-125px">Status</th>
+                        <th class="min-w-100px text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-500 fw-semibold">
+                    <ng-container>
+                        <tr *ngFor="let supplier of suppliers?.results| paginate : { itemsPerPage: limit, currentPage: page, totalItems: suppliers?.count } ">
+                            <td class="min-w-80px">{{supplier?.company_name}}</td>
+                            <td class="flex-grow-1 mw-80px overflow-auto text-start min-w-100px line2">{{supplier.company_email_address}} </td>
+                            <td class="flex-grow-1 mw-80px overflow-auto text-start min-w-100px">{{supplier.company_phone_number}}</td>
+                            <td class="flex-grow-1 mw-150px overflow-auto text-start min-w-100px">{{supplier.contact_name }}
+                            </td>
+                            <td class="text-start min-w-50px">Active</td>
+                            <td class="flex-grow-1 mw-50px overflow-auto text-center min-w-50px" tooltip="Hover Text 1">
+                                <!-- <i class="fa-solid fa-circle-info fw-bold m-0 text-gray-800 me-3 cursor-pointer" aria-tooltip="Button that displays and hides a tooltip triggered by other buttons">
+                                </i> -->
+                                <a *ngIf="userAccess?.is_update" class="fa fa-edit btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" title="Edit" (click)="opensuppliermodal(supplier)">
+                                </a>
+                                <!-- <a class="fa fa-times btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" title="Cancel">
+                                </a>
+                                <a class="fa fa-check btn-sm py-3 px-2 cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" title="submit">
+                                </a> -->
+                            </td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+                <tbody class="fw-bold text-gray-600" *ngIf="suppliers?.results?.length === 0">
+                    <tr class="odd">
+                        <td valign="top" colspan="3" class="text-end">No matching records found
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mb-5">
+            <app-pagination *ngIf="suppliers?.results?.length > 0" #pagination [paginationConfig]="paginationConfig"></app-pagination>
+        </div>
+    </div>
+</div>
+
+<app-modal #modal [modalConfig]="modalConfig">
+    <form class="form w-100+" [formGroup]="supplierForm" novalidate="novalidate">
+        <div class="d-flex flex-column scroll-y me-n7 pe-7 hover-scroll-overlay-y pe-6 me-n6 h-500px" id="kt_modal_add_role_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" d ata-kt-scroll-dependencies="#kt_modal_add_role_header"
+            data-kt-scroll-wrappers="#kt_modal_add_role_scroll" data-kt-scroll-offset="300px">
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Company Name</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder="Enter Company Name" name="companyname" formControlName="company_name" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Company Name is required',
+                    control: supplierForm.controls['company_name']
+                }"></ng-container>
+            </div>
+            <div class="fv-row mb-10 ">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Company Email Address </span>
+                </label>
+                <input type="email" class="form-control form-control-solid" placeholder="Enter Company Email Address" name="companyemail" formControlName="company_email_address" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Company Email Address is required',
+                    control: supplierForm.controls['company_email_address']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'email',
+                    message: 'The email format is incorrect. Please enter a valid email address.',
+                    control: supplierForm.controls['company_email_address']
+                }"></ng-container>
+            </div>
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Company Phone Number</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder=" Company Phone Number " name="companyemailphno" formControlName="company_phone_number" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Company Phone Number is required',
+                    control: supplierForm.controls['company_phone_number']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'pattern',
+                    message: 'Please enter a valid 10 digit Company Phone number',
+                    control: supplierForm.controls['company_phone_number']
+                }"></ng-container>
+
+            </div>
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Contact Name</span>
+                </label>
+                <input type="text" class="form-control form-control-solid" placeholder="Enter Contact Name" name="contactname" formControlName="contact_name" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Contact Name is required',
+                    control: supplierForm.controls['contact_name']
+                }"></ng-container>
+            </div>
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Email Address</span>
+                </label>
+                <input type="email" class="form-control form-control-solid" placeholder="Enter Email Address" name="contactemail" formControlName="email_address" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Email Address is required',
+                    control: supplierForm.controls['email_address']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'email',
+                    message: 'The email format is incorrect. Please enter a valid email address.',
+                    control: supplierForm.controls['email_address']
+                }"></ng-container>
+            </div>
+            <div class="fv-row mb-10">
+                <label class="fs-5 fw-bold form-label mb-2">
+                    <span class="required">Phone Number</span>
+                </label>
+                <input type="tel" class="form-control form-control-solid" [maxlength]="15" [minlength]="8" pattern="[0-9]{8,15}" placeholder="Enter Phone Number" name="contactphno" formControlName="phone_number" [readonly]="isView" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Phone Number is required',
+                    control: supplierForm.controls['phone_number']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'pattern',
+                    message: 'Please enter a valid phone number with 8 to 15 digits.',
+                    control: supplierForm.controls['phone_number']
+                }"></ng-container>
+            </div>
+            <form class="form w-100+" [formGroup]="customonboardingsupplierForm" novalidate="novalidate">
+                <div class="row mb-5">
+                    <div class="d-flex col-md-12 flex-column mb-5 fv-row">
+                        <label class="d-flex align-items-center fs-5 fw-semibold mb-2">
+                        <span class="required">Country</span>
+                      </label>
+                        <select2 [overlay]="overlay" formControlName="country_id" class="form-control form-control-solid" [data]="newCountries" id="selec2-2"></select2>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: ' Country is required',
+                            control: customonboardingsupplierForm.controls['country_id']
+                        }"></ng-container>
+                    </div>
+                </div>
+                <div class="row mb-5">
+                    <div class="col-md-4 fv-row">
+                        <label class="required fs-5 fw-semibold mb-2">State</label>
+                        <input class="form-control form-control-solid" placeholder="" formControlName="state" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'State is required',
+                            control: customonboardingsupplierForm.controls['state']
+                        }"></ng-container>
+                    </div>
+                    <div class="col-md-4 fv-row">
+                        <label class="required fs-5 fw-semibold mb-2">City</label>
+                        <input type="text" class="form-control form-control-solid" placeholder="" formControlName="city" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'City is required',
+                            control: customonboardingsupplierForm.controls['city']
+                        }"></ng-container>
+                    </div>
+                    <div class="col-md-4 fv-row">
+                        <label class="required fs-5 fw-semibold mb-2">Zipcode</label>
+                        <input type="text" [maxlength]="6" [minlength]="6" pattern="[0-9]{6}" class="form-control form-control-solid" placeholder="" formControlName="postal_code" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Zipcode is required',
+                            control: customonboardingsupplierForm.controls['postal_code']
+                        }"></ng-container>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'pattern',
+                            message: 'Please enter a valid 6 digit zipcode',
+                            control: customonboardingsupplierForm.controls['postal_code']
+                        }"></ng-container>
+                    </div>
+                </div>
+                <div class="fv-row mb-10">
+                    <label class="fs-5 fw-bold form-label mb-2">
+                        <span class="required">Address line 1</span>
+                    </label>
+                    <input class="form-control form-control-solid" placeholder="" formControlName="address_line_1" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Address line 1 is required',
+                        control: customonboardingsupplierForm.controls['address_line_1']
+                    }"></ng-container>
+                </div>
+                <div class="fv-row mb-10">
+                    <label class="fs-5 fw-bold form-label mb-2">
+                        <span class="required">Address line 2</span>
+                    </label>
+                    <input class="form-control form-control-solid" placeholder="" formControlName="address_line_2" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Address line 2 is required',
+                        control: customonboardingsupplierForm.controls['address_line_2']
+                    }"></ng-container>
+                </div>
+            </form>
+        </div>
+    </form>
+</app-modal>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

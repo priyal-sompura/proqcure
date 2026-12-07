@@ -1,0 +1,36 @@
+# ---- Secrets ----
+.env
+*.env
+!.env.example
+
+# ---- Python / Django ----
+__pycache__/
+*.py[cod]
+*.sqlite3
+venv/
+.venv/
+env/
+backend/static/
+backend/media/
+backend/qpms/static/
+backend/qpms/media/
+celerybeat-schedule*
+*.log
+
+# ---- Node / Angular ----
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+frontend/coverage/
+
+# ---- Data dumps (never commit real data) ----
+*.sql
+*.dump
+*.zip
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
