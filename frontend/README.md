@@ -1,27 +1,27 @@
-# Demo1
+# ProQcure Frontend (Angular 17)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.x.x.
+Single-page application for the **ProQcure** procurement and project material management platform, built with Angular 17, TypeScript, Bootstrap 5, Angular Material, and ApexCharts.
 
-## Development server
+For full project documentation, architecture, and backend setup, see the root [README.md](../README.md).
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Scripts
 
-## Code scaffolding
+Run all commands from `frontend/`:
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```bash
+npm install        # Install dependencies
+npm start          # Start dev server at http://localhost:4200
+npm run build      # Production/default build (outputs to dist/)
+npm run build:dev  # Development build
+npm run build:prod # Production build
+npm test           # Run unit tests via Karma/Jasmine
+npm run lint       # Run ESLint via Angular CLI
+```
 
-## Build
+## Configuration
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+API endpoints and domain settings are configured in:
 
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- `src/environments/environment.ts` (default: `http://localhost:8000/api`)
+- `src/environments/environment.dev.ts`
+- `src/environments/environment.prod.ts`
